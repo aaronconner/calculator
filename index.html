@@ -1,29 +1,165 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>Calculator Studio</title>
-    <style>
-        body {
-            font-family: system-ui, sans-serif;
-            background: #111827;
-            color: #f3f4f6;
-            display: grid;
-            place-items: center;
-            min-height: 100vh;
-            margin: 0;
-            text-align: center;
-        }
-        p { color: #9ca3af; }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Calculator Studio · Balling ABV</title>
+  <style>
+    :root { color-scheme: dark; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #e8eef7; background: radial-gradient(ellipse 85% 56% at 50% -10%, #233c5d 0%, transparent 70%), #0d1420; min-height: 100vh; }
+    .shell { max-width: 760px; padding: 40px 20px 70px; margin: 0 auto; }
+    header { display: flex; gap: 12px; align-items: center; margin-bottom: 32px; }
+    .logo { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #2d5c85; font-size: 22px; }
+    .brand { font-size: 1rem; font-weight: 740; letter-spacing: .01em; }
+    .subbrand { font-size: .77rem; color: #91a4bb; margin-top: 3px; }
+    .eyebrow { color: #8bbceb; font-size: .77rem; text-transform: uppercase; letter-spacing: .15em; font-weight: 750; }
+    h1 { margin: 10px 0 10px; font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: -.05em; line-height: 1.08; }
+    .intro { max-width: 620px; font-size: 1rem; line-height: 1.65; color: #a9b9ce; margin: 0 0 27px; }
+    .panel { border: 1px solid #304057; border-radius: 20px; background: #182335; box-shadow: 0 24px 50px #070d1840; padding: 27px; }
+    .section-title { font-size: 1rem; margin: 0 0 15px; font-weight: 730; }
+    .segmented { display: flex; gap: 6px; background: #101a29; border-radius: 12px; padding: 5px; margin-bottom: 24px; }
+    .segmented button { flex: 1; padding: 12px; color: #a8bbd0; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: .89rem; cursor: pointer; }
+    .segmented button[aria-pressed="true"] { color: #ffffff; background: #314861; box-shadow: 0 2px 8px #0003; font-weight: 700; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    label { display: block; font-size: .82rem; color: #b7c7d8; margin-bottom: 8px; font-weight: 650; }
+    input, select { width: 100%; min-width: 0; padding: 13px 14px; border-radius: 10px; border: 1px solid #435873; background: #0e192a; color: #f2f8ff; font-size: 1.04rem; font-family: inherit; }
+    input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #8bbceb; outline-offset: 3px; }
+    .method { margin-top: 22px; }
+    select { font-size: .9rem; }
+    .error { display: none; padding: 12px 14px; margin-top: 18px; border: 1px solid #b35d62; border-radius: 10px; color: #ffc5c7; background: #4c262a; font-size: .86rem; }
+    .error.visible { display: block; }
+    .result { margin-top: 21px; padding: 26px; background: linear-gradient(140deg, #193b4d, #183347); border: 1px solid #3b6980; border-radius: 15px; text-align: center; }
+    .result-label { font-size: .83rem; color: #b9dae4; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+    .result-number { margin: 9px 0 3px; font-size: clamp(3rem, 11vw, 4.7rem); font-weight: 800; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .result-subtitle { color: #a7cbd7; font-size: .83rem; }
+    .details { margin-top: 24px; border-top: 1px solid #34445a; padding-top: 16px; }
+    .detail { display: flex; align-items: baseline; justify-content: space-between; padding: 9px 0; gap: 12px; border-bottom: 1px solid #29394e; }
+    .detail span:first-child { color: #a9bacd; font-size: .86rem; }
+    .detail span:last-child { font-size: .91rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .note { margin-top: 18px; font-size: .83rem; line-height: 1.55; color: #91a8be; }
+    .warning { margin-top: 15px; font-size: .85rem; color: #f4d9a5; }
+    .actions { display: flex; gap: 12px; margin-top: 23px; }
+    .copy { cursor: pointer; background: #e9f3ff; color: #0c2138; border: none; border-radius: 10px; font-weight: 760; font-size: .9rem; padding: 13px 17px; }
+    .copy:disabled { cursor: not-allowed; opacity: .4; }
+    .version { margin-left: auto; align-self: center; color: #8ba2b8; font-size: .76rem; }
+    footer { font-size: .8rem; line-height: 1.7; color: #8397ad; margin-top: 23px; }
+    footer a { color: #a5d5ff; }
+    @media(max-width: 500px) { .shell { padding: 25px 13px 50px; } .panel { padding: 19px; } .fields { gap: 11px; } .segmented button { font-size: .78rem; } }
+  </style>
 </head>
 <body>
-    <main>
-        <h1>Calculator Studio</h1>
-        <p>Precision. Simplicity. Reliability.</p>
-        <p>Deployment successful.</p>
-    </main>
+  <main class="shell">
+    <header><div class="logo" aria-hidden="true">∑</div><div><div class="brand">Calculator Studio</div><div class="subbrand">Reliable tools · Local calculations</div></div></header>
+    <div class="eyebrow">Brewing & fermentation</div>
+    <h1>Alcohol by volume</h1>
+    <p class="intro">Calculate ABV using Balling-based real extract. Correctly accounts for final beverage density instead of treating ABW and ABV as interchangeable.</p>
+    <section class="panel" aria-label="ABV calculator">
+      <h2 class="section-title">Measurements</h2>
+      <div class="segmented" role="group" aria-label="Measurement format">
+        <button id="sgMode" type="button" aria-pressed="true">Specific gravity · SG</button>
+        <button id="platoMode" type="button" aria-pressed="false">Extract · °Plato</button>
+      </div>
+      <div class="fields">
+        <div><label id="firstLabel" for="first">Original gravity (OG)</label><input id="first" inputmode="decimal" type="number" step="any" value="1.148"></div>
+        <div><label id="secondLabel" for="second">Final gravity (FG)</label><input id="second" inputmode="decimal" type="number" step="any" value="1.052"></div>
+      </div>
+      <div class="method"><label for="method">SG ↔ °Plato conversion method</label><select id="method"><option value="asbc">ASBC cubic approximation (default)</option><option value="hall">Hall 1995 cubic approximation</option></select></div>
+      <div id="error" class="error" role="alert"></div>
+      <div class="result" aria-live="polite"><div class="result-label">Alcohol by volume</div><div id="abv" class="result-number">—</div><div class="result-subtitle">Balling-based estimate</div></div>
+      <div class="details" id="details">
+        <div class="detail"><span>Original extract (OE)</span><span id="oe">—</span></div>
+        <div class="detail"><span>Apparent extract (AE)</span><span id="ae">—</span></div>
+        <div class="detail"><span>Calculated final gravity</span><span id="fg">—</span></div>
+        <div class="detail"><span>Attenuation coefficient (q)</span><span id="q">—</span></div>
+        <div class="detail"><span>Real extract (RE)</span><span id="re">—</span></div>
+        <div class="detail"><span>Alcohol by weight (ABW)</span><span id="abw">—</span></div>
+      </div>
+      <div id="warning" class="warning" role="status"></div>
+      <p class="note">Formula: q = 0.22 + 0.001·OE; RE = (q·OE + AE)/(1 + q); ABW = (OE − RE)/(2.0665 − 0.010665·OE); <strong>ABV = ABW × FG / 0.794</strong>. °Plato mode reconstructs FG by inverting the chosen SG polynomial.</p>
+      <div class="actions"><button id="copy" class="copy" type="button">Copy results</button><span class="version">Formula v0.2.0</span></div>
+    </section>
+    <footer>All calculations run in your browser. Values are estimates, not laboratory measurements. Use temperature-corrected hydrometer/density readings; uncorrected refractometer readings after fermentation cannot be treated as AE. Formula lineage: <a href="https://hbd.org/hbd/archive/2969.html" target="_blank" rel="noopener noreferrer">Michael L. Hall (1995), quoted in Homebrew Digest</a>.</footer>
+  </main>
+  <script type="module">
+    import { calculateFromGravity, calculateFromExtract } from './src/balling.mjs';
+    const $ = id => document.getElementById(id);
+    let mode = 'sg';
+    let lastResult = null;
+
+    function render() {
+      const first = $('first').value;
+      const second = $('second').value;
+      try {
+        const r = mode === 'sg'
+          ? calculateFromGravity(first, second, $('method').value)
+          : calculateFromExtract(first, second, $('method').value);
+        lastResult = r;
+        $('error').classList.remove('visible');
+        $('abv').textContent = r.abv.toFixed(2) + '%';
+        $('oe').textContent = r.oe.toFixed(6) + ' °P';
+        $('ae').textContent = r.ae.toFixed(6) + ' °P';
+        $('fg').textContent = r.fg.toFixed(6) + ' SG';
+        $('q').textContent = r.q.toFixed(6);
+        $('re').textContent = r.re.toFixed(6) + ' °P';
+        $('abw').textContent = r.abw.toFixed(6) + '%';
+        $('warning').textContent = r.warnings.join(' ');
+        $('copy').disabled = false;
+      } catch (e) {
+        lastResult = null;
+        $('error').textContent = e.message;
+        $('error').classList.add('visible');
+        $('abv').textContent = '—';
+        for (const id of ['oe', 'ae', 'fg', 'q', 're', 'abw']) $(id).textContent = '—';
+        $('warning').textContent = '';
+        $('copy').disabled = true;
+      }
+    }
+
+    function changeMode(nextMode) {
+      if (nextMode === mode) return;
+      const current = lastResult;
+      mode = nextMode;
+      $('sgMode').setAttribute('aria-pressed', String(mode === 'sg'));
+      $('platoMode').setAttribute('aria-pressed', String(mode === 'plato'));
+      $('firstLabel').textContent = mode === 'sg' ? 'Original gravity (OG)' : 'Original extract (OE, °P)';
+      $('secondLabel').textContent = mode === 'sg' ? 'Final gravity (FG)' : 'Apparent extract (AE, °P)';
+      if (current) {
+        $('first').value = mode === 'sg' ? current.og.toFixed(6) : current.oe.toFixed(6);
+        $('second').value = mode === 'sg' ? current.fg.toFixed(6) : current.ae.toFixed(6);
+      } else {
+        $('first').value = mode === 'sg' ? '1.148' : '33.44';
+        $('second').value = mode === 'sg' ? '1.052' : '12.39';
+      }
+      render();
+    }
+
+    $('sgMode').addEventListener('click', () => changeMode('sg'));
+    $('platoMode').addEventListener('click', () => changeMode('plato'));
+    for (const id of ['first', 'second', 'method']) $(id).addEventListener('input', render);
+    $('copy').addEventListener('click', async () => {
+      if (!lastResult) return;
+      const r = lastResult;
+      const lines = [
+        `Calculator Studio — Balling ABV (v${r.formulaVersion})`,
+        `Method: ${r.conversionMethod}`,
+        `OG: ${r.og.toFixed(6)} | FG: ${r.fg.toFixed(6)}`,
+        `OE: ${r.oe.toFixed(6)} °P | AE: ${r.ae.toFixed(6)} °P`,
+        `q: ${r.q.toFixed(6)} | RE: ${r.re.toFixed(6)} °P`,
+        `ABW: ${r.abw.toFixed(6)}% | ABV: ${r.abv.toFixed(2)}%`,
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        const button = $('copy');
+        const old = button.textContent;
+        button.textContent = 'Copied';
+        setTimeout(() => button.textContent = old, 1600);
+      } catch {
+        $('warning').textContent = 'Clipboard unavailable. You can select and copy the displayed values.';
+      }
+    });
+    render();
+  </script>
 </body>
 </html>
