@@ -1,0 +1,47 @@
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0f1723;color:#e9eff8}
+*{box-sizing:border-box}body{margin:0}button,select,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}a{text-decoration:none;color:inherit}
+.shell{width:min(100%,1040px);margin:0 auto;padding:30px 24px 60px}.brand-line{display:flex;align-items:center;gap:12px;margin:0 0 30px}.mark{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:#245278;color:#dff2ff;font-size:25px}.brand{font-weight:780;font-size:1.05rem}.subtitle{font-size:.78rem;margin-top:3px;color:#8fa6bf}
+.tool-list{display:flex;gap:12px;margin-bottom:22px}.tool{flex:1;border:1px solid #364860;border-radius:13px;background:#172234;min-height:82px;display:flex;align-items:center;padding:15px;gap:13px}.tool.active{border-color:#71a9d1;background:#1c334b;box-shadow:inset 0 0 0 1px #416487}.tool strong{display:block;font-size:.95rem}.tool small{display:block;color:#9cb1c7;font-size:.8rem;margin-top:3px}.tool-icon{font-size:25px;width:37px;display:grid;place-items:center;color:#bad5ea}.workspace{max-width:770px;margin:auto}.panel{background:#182435;border:1px solid #35465a;border-radius:18px;padding:30px}.panel[hidden]{display:none}.category{color:#8fbde1;font-weight:760;letter-spacing:.13em;font-size:.73rem}h1{margin:8px 0 27px;font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.04em}.mode-picker{display:flex;background:#101b2a;border-radius:11px;padding:4px;margin-bottom:22px;max-width:420px}.mode-picker button{flex:1;border:0;border-radius:8px;padding:11px 8px;background:transparent;color:#acc0d4;font-size:.9rem}.mode-picker button[aria-pressed=true]{background:#3b526a;color:white;font-weight:750}.fields{display:grid;grid-template-columns:1fr 1fr;gap:17px}label{display:block;color:#c0d0e1;margin-bottom:8px;font-size:.86rem;font-weight:660}input,select{width:100%;background:#101a2b;color:#eef7ff;border:1px solid #4a6179;border-radius:10px;padding:13px 15px;font-size:1.08rem;min-width:0}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #b5dfff;outline-offset:3px}.error{border:1px solid #ba686c;background:#44292d;color:#ffd2d2;padding:12px;border-radius:10px;font-size:.86rem;margin-top:16px}.error[hidden]{display:none}.output{background:#12394e;border:1px solid #316a84;border-radius:14px;text-align:center;margin-top:26px;padding:23px 15px}.output-label{font-size:.79rem;letter-spacing:.1em;font-weight:750;color:#a6cde0}.output-value{font-size:clamp(3rem,7vw,4.4rem);letter-spacing:-.055em;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}.output-value.smaller{font-size:clamp(2.4rem,6vw,3.5rem);overflow-wrap:anywhere}.technical{border-top:1px solid #34475d;margin-top:26px;padding-top:17px}.technical summary{cursor:pointer;color:#d9e5f2;font-weight:650;font-size:.9rem}.technical dl{margin:12px 0 0}.technical dl>div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #2d3d51}.technical dt{font-size:.85rem;color:#a8bdd1}.technical dd{margin:0;font-size:.85rem;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}.actions{margin-top:23px}.action-btn{border:0;background:#e7f3fc;color:#102438;padding:11px 18px;font-size:.86rem;font-weight:750;border-radius:10px}.action-btn:disabled{opacity:.45;cursor:not-allowed}.destination{max-width:420px;margin-top:18px}.destination-row{display:flex;gap:12px}.swap{border:1px solid #506981;border-radius:10px;background:#294258;color:#e1effa;font-size:22px;min-width:50px}footer{text-align:center;color:#8198af;margin-top:23px;font-size:.77rem}footer span{color:#a0b5c9}
+.field-help{color:#aabed2;font-size:.88rem;margin:-6px 0 24px}
+.length-converter{display:grid;grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:15px;align-items:center}
+.length-side{min-width:0}
+.length-side input{font-size:1.4rem;font-variant-numeric:tabular-nums;padding:16px 14px}
+.length-side select{font-size:.92rem;margin-top:9px;padding:12px 11px}
+.length-equals{font-size:1.7rem;font-weight:550;color:#9fb5ca;text-align:center;margin-top:16px}
+.length-summary{margin:21px 0 0;font-size:.85rem;color:#abc5d9;min-height:1.3em;font-variant-numeric:tabular-nums}
+
+@media (max-width:610px){.shell{padding:22px 13px 44px}.panel{padding:21px 17px}.tool-list{gap:9px}.tool{padding:12px 10px;gap:8px;min-height:76px}.tool-icon{display:none}.tool strong{font-size:.84rem}.tool small{font-size:.73rem}.fields{gap:11px}input,select{padding:12px 10px}h1{margin-bottom:21px}.length-converter{gap:7px;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr)}.length-side input{padding:13px 9px;font-size:1.12rem}.length-side select{padding:10px 5px;font-size:.78rem}.length-equals{font-size:1.2rem}.field-help{margin-top:-5px}}
+
+/* v0.3.2: shared desktop alignment and restrained input controls */
+.tool-list{max-width:770px;margin:0 auto 22px}
+.mode-picker{margin:0 auto 22px}
+/* Native select arrows vary by platform; supply one open-stroke chevron. */
+select{
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23b5d4eb' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'/%3E%3C/svg%3E");
+  background-position:right 14px center;
+  background-size:17px 17px;
+  background-repeat:no-repeat;
+  padding-right:42px;
+}
+/* Replace inconsistent platform-specific filled/boxed number spinners. */
+.number-control{position:relative;min-width:0}
+.number-control input[type=number]{padding-right:46px;appearance:textfield;-moz-appearance:textfield}
+.number-control input::-webkit-outer-spin-button,
+.number-control input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stepper{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;z-index:1}
+.stepper button{height:19px;width:30px;display:grid;place-items:center;background:transparent;color:#b5d4eb;border:0;border-radius:5px;padding:0}
+.stepper button:hover{background:#273c53;color:#fff}
+.stepper button:focus-visible{outline:2px solid #b5dfff;outline-offset:0}
+.stepper svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:610px){
+  select{background-position:right 10px center;background-size:15px 15px;padding-right:33px}
+  .number-control input[type=number]{padding-right:35px}
+  .stepper{right:3px}
+  .stepper button{width:27px;height:18px}
+  .stepper svg{width:14px;height:14px}
+}
+/* Preserve the chevron clearance in the more-specific length dropdown rule. */
+.length-side select{padding-right:42px}
+@media (max-width:610px){.length-side select{padding-right:33px}}
