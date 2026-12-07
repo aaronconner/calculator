@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateFromGravity, calculateFromExtract, sgToPlato, platoToSg, PLATO_CUBIC } from '../src/balling.mjs';
+import { calculateFromGravity, calculateFromExtract, sgToPlato, platoToSg, PLATO_CUBIC, calculateFromMeasurements } from '../src/balling.mjs';
 
 function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
@@ -52,4 +52,24 @@ test('input validation fails safely for invalid measurements', () => {
 test('repeat calculations produce identical outputs', () => {
   const expected = calculateFromGravity('1.148','1.052');
   for (let i=0;i<100;i++) assert.deepEqual(calculateFromGravity('1.148','1.052'),expected);
+});
+
+
+test('individual SG/Plato measurements remain full precision across display changes', () => {
+  const og = {unit:'sg',value:'1.148'};
+  const fg = {unit:'sg',value:'1.052'};
+  const result = calculateFromMeasurements(og, fg);
+  const converted = calculateFromMeasurements({unit:'plato',value:sgToPlato(1.148)}, fg);
+  near(result.abv, converted.abv, 1e-10);
+  near(result.fg, 1.052, 1e-12);
+});
+
+test('negative apparent extract is supported while negative original extract is rejected', () => {
+  const result = calculateFromGravity('1.100', '0.995');
+  assert.ok(result.ae < 0);
+  assert.ok(result.re >= 0);
+  assert.ok(result.abv > 0);
+  assert.throws(() => calculateFromExtract('-1', '-2'), /OE/);
+  const same = calculateFromExtract(sgToPlato(1.100), sgToPlato(0.995));
+  near(result.abv, same.abv, 1e-10);
 });

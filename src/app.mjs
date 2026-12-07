@@ -1,12 +1,21 @@
-import { calculateFromGravity, calculateFromExtract, FORMULA_VERSION } from './balling.mjs';
-import { convertLength, LENGTH_UNITS } from './length.mjs';
+import {
+  calculateFromMeasurements, sgToPlato, platoToSg, FORMULA_VERSION
+} from './balling.mjs';
+import {
+  convertLength, parseLength, formatFraction, fractionalInchesProjection, LENGTH_UNITS
+} from './length.mjs';
 
 const $ = id => document.getElementById(id);
 let abvMode = 'sg';
 let abvData = null;
+let lastEditedAbvField = null;
+// Each measurement preserves its own authoritative input and unit.
+// Rendering another view never rounds the stored value used for ABV.
+const measurements = [null, null];
 let lengthData = null;
 let lastEditedLengthSide = null;
-const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
+let lengthSourceRaw = '';
+let lengthDisplayMode = 'decimal';
 
 function showTool() {
   const current = location.hash === '#length' ? 'length' : 'abv';
@@ -22,11 +31,46 @@ function showTool() {
 function clearFieldValues(ids) { for (const id of ids) $(id).textContent = '—'; }
 function showError(id, message) { $(id).hidden = !message; $(id).textContent = message; }
 
+function sourceToSG(measure) {
+  return measure.unit === 'sg' ? Number(measure.value) : platoToSg(measure.value);
+}
+function sourceToPlato(measure) {
+  return measure.unit === 'plato' ? Number(measure.value) : sgToPlato(measure.value);
+}
+function abvFieldView(measure, mode) {
+  if (!measure) return '';
+  try {
+    const converted = mode === 'sg' ? sourceToSG(measure) : sourceToPlato(measure);
+    return converted.toFixed(mode === 'sg' ? 3 : 2);
+  } catch {
+    // Invalid values remain stored for recovery when switching back.
+    return measure.unit === mode ? String(measure.value) : '';
+  }
+}
+
+function contextualAbvError(error) {
+  const original = measurements[0], final = measurements[1];
+  if (original && final) {
+    try {
+      const og = sourceToSG(original);
+      const fg = sourceToSG(final);
+      if (fg > og) {
+        if (abvMode === 'sg') {
+          return lastEditedAbvField === 0
+            ? 'Original gravity (OG) must be at least final gravity (FG).'
+            : 'Final gravity (FG) cannot exceed original gravity (OG).';
+        }
+        return lastEditedAbvField === 0
+          ? 'Original extract (OE) must be at least apparent extract (AE).'
+          : 'Apparent extract (AE) cannot exceed original extract (OE).';
+      }
+    } catch { /* Use the specific conversion or input validation error. */ }
+  }
+  return error.message;
+}
+
 function renderAbv() {
-  const first = $('abv-first').value;
-  const second = $('abv-second').value;
-  // A temporarily empty field is a normal editing state, not an error.
-  if (!first.trim() || !second.trim()) {
+  if (!measurements[0] || !measurements[1]) {
     abvData = null;
     showError('abv-error', '');
     $('abv-result').textContent = '—';
@@ -35,9 +79,7 @@ function renderAbv() {
     return;
   }
   try {
-    const result = abvMode === 'sg'
-      ? calculateFromGravity(first, second)
-      : calculateFromExtract(first, second);
+    const result = calculateFromMeasurements(measurements[0], measurements[1]);
     abvData = result;
     showError('abv-error', '');
     $('abv-result').textContent = result.abv.toFixed(2) + '%';
@@ -50,7 +92,7 @@ function renderAbv() {
     $('abv-copy').disabled = false;
   } catch (error) {
     abvData = null;
-    showError('abv-error', error.message);
+    showError('abv-error', contextualAbvError(error));
     $('abv-result').textContent = '—';
     clearFieldValues(['detail-oe','detail-ae','detail-re','detail-abw','detail-q','detail-fg']);
     $('abv-copy').disabled = true;
@@ -63,91 +105,131 @@ function updateAbvStepperLabels() {
     : ['original extract', 'apparent extract'];
   for (const [i, id] of ['abv-first', 'abv-second'].entries()) {
     for (const dir of [1, -1]) {
-      const button = document.querySelector(
-        `[data-step-target="${id}"][data-step-dir="${dir}"]`);
-      button.setAttribute('aria-label',
-        `${dir === 1 ? 'Increase' : 'Decrease'} ${terms[i]}`);
+      const button = document.querySelector(`[data-step-target="${id}"][data-step-dir="${dir}"]`);
+      button.setAttribute('aria-label', `${dir === 1 ? 'Increase' : 'Decrease'} ${terms[i]}`);
     }
   }
 }
 
 function setAbvMode(next) {
   if (next === abvMode) return;
-  const prior = abvData;
   abvMode = next;
   $('sg-mode').setAttribute('aria-pressed', String(next === 'sg'));
   $('plato-mode').setAttribute('aria-pressed', String(next === 'plato'));
   updateAbvStepperLabels();
   $('abv-label-1').textContent = next === 'sg' ? 'Original gravity (OG)' : 'Original extract (OE, °P)';
   $('abv-label-2').textContent = next === 'sg' ? 'Final gravity (FG)' : 'Apparent extract (AE, °P)';
-  $('abv-first').placeholder = next === 'sg' ? '1.100' : '33.44';
-  $('abv-second').placeholder = next === 'sg' ? '1.000' : '12.39';
-  if (prior) {
-    $('abv-first').value = (next === 'sg' ? prior.og : prior.oe).toFixed(6);
-    $('abv-second').value = (next === 'sg' ? prior.fg : prior.ae).toFixed(6);
-  } else {
-    // No complete measurement to convert; never invent defaults.
-    $('abv-first').value = '';
-    $('abv-second').value = '';
+  $('abv-first').placeholder = next === 'sg' ? '1.100' : '23.77';
+  $('abv-second').placeholder = next === 'sg' ? '1.000' : '0.00';
+  for (const [i, id] of ['abv-first','abv-second'].entries()) {
+    $(id).step = next === 'sg' ? '0.001' : '0.01';
+    $(id).value = abvFieldView(measurements[i], next);
   }
   renderAbv();
 }
 
-function formatLengthValue(value) {
-  // Round binary floating-point noise without changing the active input.
-  return String(Number(value.toPrecision(12)));
+function enterAbvValue(i) {
+  const value = $(i === 0 ? 'abv-first' : 'abv-second').value;
+  measurements[i] = value.trim() ? { unit: abvMode, value } : null;
+  lastEditedAbvField = i;
+  renderAbv();
 }
 
+function fmtDecimal(value) {
+  // This only formats the opposite field; it never updates the stored input.
+  const rounded = Number(value.toFixed(5));
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+}
+function fmtDetail(value) {
+  if (value === 0) return '0';
+  return String(Number(value.toPrecision(13)));
+}
+function fmtDifference(value) {
+  // Display rounding only: suppress binary floating-point residue in errors.
+  return String(Number(value.toFixed(9)));
+}
+function setApproximateMarker(fieldId, shown) {
+  $(fieldId).closest('.number-control').classList.toggle('is-approx', shown);
+}
+function setFractionDetailsVisible(visible) {
+  for (const id of ['length-fraction-difference-row','length-fraction-resolution-row','length-fraction-display-row']) {
+    $(id).hidden = !visible;
+  }
+}
+function clearLengthDetails() {
+  clearFieldValues(['length-detail-inches','length-detail-mm','length-detail-fraction',
+    'length-detail-error-in','length-detail-error-mm']);
+  $('length-copy').disabled = true;
+  setFractionDetailsVisible(lengthDisplayMode === 'fraction');
+}
 function renderLength(source = lastEditedLengthSide) {
-  const leftField = $('length-left');
-  const rightField = $('length-right');
-  const left = leftField.value;
-  const right = rightField.value;
-
+  // Indicators are annotations beside read-only-by-convention converted
+  // fields, not part of the editable numeric text.
+  setApproximateMarker('length-left', false);
+  setApproximateMarker('length-right', false);
   if (!source) {
     lengthData = null;
     showError('length-error', '');
-    $('length-summary').textContent = 'No measurement entered';
-    $('length-copy').disabled = true;
+    clearLengthDetails();
     return;
   }
-
-  const inputField = source === 'left' ? leftField : rightField;
-  const outputField = source === 'left' ? rightField : leftField;
+  const inputField = $(source === 'left' ? 'length-left' : 'length-right');
+  const outputField = $(source === 'left' ? 'length-right' : 'length-left');
   const from = $(source === 'left' ? 'length-left-unit' : 'length-right-unit').value;
   const to = $(source === 'left' ? 'length-right-unit' : 'length-left-unit').value;
-  const sourceValue = inputField.value;
-
-  if (!sourceValue.trim()) {
+  if (!lengthSourceRaw.trim()) {
     outputField.value = '';
     lengthData = null;
     showError('length-error', '');
-    $('length-summary').textContent = 'No measurement entered';
-    $('length-copy').disabled = true;
+    clearLengthDetails();
     return;
   }
-
   try {
-    const converted = convertLength(sourceValue, from, to);
-    outputField.value = formatLengthValue(converted);
+    const converted = convertLength(lengthSourceRaw, from, to);
+    // Both reference measurements derive directly from the last user input,
+    // NEVER from the displayed (possibly quantized) opposite field.
+    const inches = convertLength(lengthSourceRaw, from, 'in');
+    const millimeters = convertLength(lengthSourceRaw, from, 'mm');
+    const projection = fractionalInchesProjection(inches, 32);
+    const fractionShownInOutput = lengthDisplayMode === 'fraction' && to === 'in';
+    const shownValue = fractionShownInOutput ? fractionalInchesProjection(converted).display : fmtDecimal(converted);
+    outputField.value = shownValue;
+    setApproximateMarker(outputField.id, fractionShownInOutput && projection.approximate);
     lengthData = {
-      left: leftField.value,
-      right: rightField.value,
+      left: $('length-left').value,
+      right: $('length-right').value,
       leftUnit: $('length-left-unit').value,
-      rightUnit: $('length-right-unit').value
+      rightUnit: $('length-right-unit').value,
+      source: lengthSourceRaw, from, to, precise: converted,
+      approximate: fractionShownInOutput && projection.approximate,
+      outputSide: outputField.id,
     };
     showError('length-error', '');
-    $('length-summary').textContent =
-      `${numberFormat.format(Number(lengthData.left))} ${lengthData.leftUnit} = ` +
-      `${numberFormat.format(Number(lengthData.right))} ${lengthData.rightUnit}`;
+    $('length-detail-inches').textContent = fmtDetail(inches);
+    $('length-detail-mm').textContent = fmtDetail(millimeters);
+    $('length-detail-fraction').textContent = `${projection.approximate ? '≈ ' : ''}${projection.display}`;
+    $('length-detail-error-in').textContent = fmtDifference(projection.differenceInches) + ' in';
+    $('length-detail-error-mm').textContent = fmtDifference(projection.differenceMm) + ' mm';
+    setFractionDetailsVisible(lengthDisplayMode === 'fraction');
     $('length-copy').disabled = false;
   } catch (error) {
     outputField.value = '';
     lengthData = null;
     showError('length-error', error.message);
-    $('length-summary').textContent = 'No valid conversion';
-    $('length-copy').disabled = true;
+    clearLengthDetails();
   }
+}
+function enterLength(side) {
+  lastEditedLengthSide = side;
+  lengthSourceRaw = $(`length-${side}`).value;
+  renderLength(side);
+}
+function setLengthDisplayMode(mode) {
+  if (mode === lengthDisplayMode) return;
+  lengthDisplayMode = mode;
+  $('length-decimal').setAttribute('aria-pressed', String(mode === 'decimal'));
+  $('length-fraction').setAttribute('aria-pressed', String(mode === 'fraction'));
+  renderLength();
 }
 
 async function copyText(text, id) {
@@ -158,7 +240,6 @@ async function copyText(text, id) {
     button.textContent = 'Copied';
     setTimeout(() => button.textContent = initialLabel, 1400);
   } catch {
-    // Unsupported browser contexts must not break the calculator.
     button.textContent = 'Copy unavailable';
     setTimeout(() => button.textContent = initialLabel, 1700);
   }
@@ -176,16 +257,14 @@ $('length-left-unit').value = 'in';
 $('length-right-unit').value = 'mm';
 $('sg-mode').addEventListener('click', () => setAbvMode('sg'));
 $('plato-mode').addEventListener('click', () => setAbvMode('plato'));
-for (const id of ['abv-first', 'abv-second']) $(id).addEventListener('input', renderAbv);
+$('length-decimal').addEventListener('click', () => setLengthDisplayMode('decimal'));
+$('length-fraction').addEventListener('click', () => setLengthDisplayMode('fraction'));
+for (const [i,id] of ['abv-first','abv-second'].entries()) {
+  $(id).addEventListener('input', () => enterAbvValue(i));
+}
 for (const side of ['left', 'right']) {
-  $(`length-${side}`).addEventListener('input', () => {
-    lastEditedLengthSide = side;
-    renderLength(side);
-  });
-  $(`length-${side}-unit`).addEventListener('change', () => {
-    // Unit changes reinterpret the last intentionally entered value.
-    renderLength();
-  });
+  $(`length-${side}`).addEventListener('input', () => enterLength(side));
+  $(`length-${side}-unit`).addEventListener('change', () => renderLength());
 }
 $('abv-copy').addEventListener('click', () => {
   if (!abvData) return;
@@ -195,28 +274,47 @@ $('abv-copy').addEventListener('click', () => {
 $('length-copy').addEventListener('click', () => {
   if (!lengthData) return;
   const r = lengthData;
-  copyText(`${r.left} ${r.leftUnit} = ${r.right} ${r.rightUnit}`, 'length-copy');
+  const rightMarker = r.outputSide === 'length-right' && r.approximate ? '≈ ' : '';
+  const leftMarker = r.outputSide === 'length-left' && r.approximate ? '≈ ' : '';
+  copyText(`${leftMarker}${r.left} ${r.leftUnit} = ${rightMarker}${r.right} ${r.rightUnit}`, 'length-copy');
 });
-// Native number spinners use platform-specific filled arrows. These open-stroke
-// steppers retain the same keyboard-accessible interaction on every browser.
+
 function stepValue(id, direction) {
   const field = $(id);
   const isAbv = id.startsWith('abv-');
   const increment = isAbv ? (abvMode === 'sg' ? 0.001 : 0.01) : 1;
-  const decimalPlaces = isAbv ? (abvMode === 'sg' ? 3 : 2) : 6;
-  let current = Number(field.value);
-  if (!field.value.trim() || !Number.isFinite(current)) {
+  const decimalPlaces = isAbv ? (abvMode === 'sg' ? 3 : 2) : 5;
+  const empty = !field.value.trim();
+  let current;
+  if (empty) {
     current = isAbv && abvMode === 'sg' ? 1 : 0;
   } else {
+    try { current = isAbv ? Number(field.value) : parseLength(field.value); }
+    catch { return; }
+    if (!Number.isFinite(current)) return;
     current += direction * increment;
   }
-  field.value = String(Number(current.toFixed(decimalPlaces)));
+  if (isAbv) field.value = current.toFixed(decimalPlaces);
+  else {
+    const unit = $(id === 'length-left' ? 'length-left-unit' : 'length-right-unit').value;
+    // A manually typed fraction stays fractional when nudged; feet stay decimal.
+    field.value = unit === 'in' && field.value.includes('/')
+      ? formatFraction(current, 32) : fmtDecimal(current);
+  }
   field.dispatchEvent(new Event('input', { bubbles: true }));
   field.focus({ preventScroll: true });
 }
 for (const button of document.querySelectorAll('[data-step-target]')) {
   button.addEventListener('click', () =>
     stepValue(button.dataset.stepTarget, Number(button.dataset.stepDir)));
+}
+for (const field of document.querySelectorAll('.number-control input')) {
+  field.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    stepValue(field.id, event.key === 'ArrowUp' ? 1 : -1);
+  });
 }
 window.addEventListener('hashchange', showTool);
 $('version').textContent = FORMULA_VERSION;

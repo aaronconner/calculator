@@ -46,7 +46,7 @@ test('Switching SG and Plato modes converts complete measurements', async ({ pag
   await expect(page.locator('#abv-label-1')).toContainText('Original extract');
   await expect(page.locator('#abv-result')).toHaveText('13.00%');
   await page.locator('#sg-mode').click();
-  await expect(page.locator('#abv-first')).toHaveValue('1.148000');
+  await expect(page.locator('#abv-first')).toHaveValue('1.148');
   await expect(page.locator('#abv-result')).toHaveText('13.00%');
 });
 
@@ -58,7 +58,8 @@ test('Length converter begins blank and converting left to right works', async (
   await expect(page.locator('#length-copy')).toBeDisabled();
   await page.locator('#length-left').fill('12');
   await expect(page.locator('#length-right')).toHaveValue('304.8');
-  await expect(page.locator('#length-summary')).toContainText('12 in = 304.8 mm');
+  await expect(page.locator('#length-details')).toBeVisible();
+  await expect(page.locator('#length-copy')).toBeHidden();
 });
 
 test('Length converter works right to left and clears both fields on deletion', async ({ page }) => {
@@ -67,7 +68,7 @@ test('Length converter works right to left and clears both fields on deletion', 
   await expect(page.locator('#length-left')).toHaveValue('1');
   await page.locator('#length-right').fill('');
   await expect(page.locator('#length-left')).toHaveValue('');
-  await expect(page.locator('#length-summary')).toHaveText('No measurement entered');
+  await expect(page.locator('#length-detail-inches')).toHaveText('—');
   await expect(page.locator('#length-error')).toBeHidden();
 });
 
@@ -77,7 +78,7 @@ test('Length unit selection recalculates based on last edited field', async ({ p
   await page.locator('#length-right-unit').selectOption('cm');
   await expect(page.locator('#length-right')).toHaveValue('5.08');
   await page.locator('#length-right').fill('100');
-  await expect(page.locator('#length-left')).toHaveValue('39.3700787402');
+  await expect(page.locator('#length-left')).toHaveValue('39.37008');
   await page.locator('#length-left-unit').selectOption('m');
   await expect(page.locator('#length-left')).toHaveValue('1');
 });
@@ -126,22 +127,23 @@ test('no e.g. text and empty inputs remain blank until edited', async ({ page })
   await expect(page.locator('#abv-first')).toHaveValue('');
   await expect(page.locator('#abv-error')).toBeHidden();
   await page.locator('#plato-mode').click();
-  await expect(page.locator('#abv-first')).toHaveAttribute('placeholder','33.44');
+  await expect(page.locator('#abv-first')).toHaveAttribute('placeholder','23.77');
+  await expect(page.locator('#abv-second')).toHaveAttribute('placeholder','0.00');
 });
 
 test('custom up/down arrows nudge SG and bidirectional length conversion', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button',{name:'Increase original gravity'}).click();
-  await expect(page.locator('#abv-first')).toHaveValue('1');
+  await expect(page.locator('#abv-first')).toHaveValue('1.000');
   await page.getByRole('button',{name:'Increase original gravity'}).click();
   await expect(page.locator('#abv-first')).toHaveValue('1.001');
   await page.getByRole('button',{name:'Decrease original gravity'}).click();
-  await expect(page.locator('#abv-first')).toHaveValue('1');
+  await expect(page.locator('#abv-first')).toHaveValue('1.000');
   await page.locator('#tool-length').click();
   await page.locator('#length-left').fill('12');
   await page.getByRole('button',{name:'Increase right length'}).click();
   await expect(page.locator('#length-right')).toHaveValue('305.8');
-  await expect(page.locator('#length-left')).toHaveValue('12.0393700787');
+  await expect(page.locator('#length-left')).toHaveValue('12.03937');
 });
 
 test('selects use open-stroke chevrons with adequate right padding', async ({ page }) => {
@@ -153,4 +155,182 @@ test('selects use open-stroke chevrons with adequate right padding', async ({ pa
   expect(style.appearance).toBe('none');
   expect(style.paddingRight).toBeGreaterThanOrEqual(30);
   expect(style.image).toContain('svg');
+});
+
+
+test('partial gravity fields convert independently without inventing another measurement', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#abv-first').fill('1.100');
+  await page.locator('#plato-mode').click();
+  await expect(page.locator('#abv-first')).toHaveValue('23.77');
+  await expect(page.locator('#abv-second')).toHaveValue('');
+  await expect(page.locator('#abv-result')).toHaveText('—');
+  await page.locator('#sg-mode').click();
+  await expect(page.locator('#abv-first')).toHaveValue('1.100');
+  await page.locator('#abv-second').fill('0.995');
+  await page.locator('#plato-mode').click();
+  await expect(page.locator('#abv-second')).toHaveValue('-1.30');
+  await expect(page.locator('#abv-error')).toBeHidden();
+});
+
+test('plato measurement displays only 2 decimals while the calculation retains original SG precision', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#abv-first').fill('1.148');
+  await page.locator('#abv-second').fill('1.052');
+  await expect(page.locator('#abv-result')).toHaveText('13.00%');
+  await page.locator('#plato-mode').click();
+  await expect(page.locator('#abv-first')).toHaveValue('33.84');
+  await expect(page.locator('#abv-second')).toHaveValue('12.86');
+  await expect(page.locator('#abv-result')).toHaveText('13.00%');
+  await page.locator('#abv-details').evaluate(el => el.open = true);
+  await expect(page.locator('#detail-oe')).toHaveText('33.839907 °P');
+});
+
+test('keyboard and custom stepper use identical ABV increments and preserve zeros', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#abv-first').fill('1.100');
+  await page.locator('#abv-first').press('ArrowUp');
+  await expect(page.locator('#abv-first')).toHaveValue('1.101');
+  await page.getByRole('button', {name:'Increase original gravity'}).click();
+  await expect(page.locator('#abv-first')).toHaveValue('1.102');
+  await page.locator('#plato-mode').click();
+  await page.locator('#abv-first').fill('20.00');
+  await page.locator('#abv-first').press('ArrowUp');
+  await expect(page.locator('#abv-first')).toHaveValue('20.01');
+  await page.getByRole('button', {name:'Decrease original extract'}).click();
+  await expect(page.locator('#abv-first')).toHaveValue('20.00');
+});
+
+test('last edited field determines gravity comparison error wording', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#abv-second').fill('1.050');
+  await expect(page.locator('#abv-error')).toBeHidden();
+  await page.locator('#abv-first').fill('1.040');
+  await expect(page.locator('#abv-error')).toContainText('Original gravity (OG)');
+  await page.locator('#abv-second').fill('1.060');
+  await expect(page.locator('#abv-error')).toContainText('Final gravity (FG)');
+});
+
+test('fraction mode renders mixed numbers and accepts fractional keyboard entry', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-right').fill('31.75');
+  await expect(page.locator('#length-left')).toHaveValue('1.25');
+  await page.locator('#length-fraction').click();
+  await expect(page.locator('#length-left')).toHaveValue('1 1/4');
+  await page.locator('#length-left').fill('2 3/8');
+  await expect(page.locator('#length-right')).toHaveValue('60.325');
+  await page.locator('#length-left').press('ArrowUp');
+  await expect(page.locator('#length-left')).toHaveValue('3 3/8');
+  await page.locator('#length-decimal').click();
+  await expect(page.locator('#length-right')).toHaveValue('85.725');
+});
+
+test('length converter shows 5 decimal places maximum and hides redundant output', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-right').fill('100');
+  await expect(page.locator('#length-left')).toHaveValue('3.93701');
+  await expect(page.locator('#length-summary')).toHaveCount(0);
+  await expect(page.locator('#length-copy')).toBeHidden();
+  await page.locator('#length-details').evaluate(el=>el.open=true);
+  await expect(page.locator('#length-copy')).toBeVisible();
+  await expect(page.locator('#length-detail-inches')).toHaveText('3.937007874016');
+});
+
+test('brand alignment matches calculator cards and workspace on desktop', async ({ page }) => {
+  await page.setViewportSize({width:1280,height:960});
+  await page.goto('/');
+  const brand = await page.locator('.brand-line').boundingBox();
+  const nav = await page.locator('.tool-list').boundingBox();
+  const workspace = await page.locator('.workspace').boundingBox();
+  expect(Math.abs(brand.x - workspace.x)).toBeLessThan(1);
+  expect(Math.abs(brand.width - nav.width)).toBeLessThan(1);
+});
+
+
+test('Length fraction selector is centered and helper subtitle is absent', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 960 });
+  await page.goto('/#length');
+  const control = await page.locator('.length-display-picker').boundingBox();
+  const workspace = await page.locator('.workspace').boundingBox();
+  expect(Math.abs((control.x + control.width / 2) - (workspace.x + workspace.width / 2))).toBeLessThan(1);
+  await expect(page.locator('.field-help')).toHaveCount(0);
+  await expect(page.locator('#length-fraction')).toHaveText('Fraction');
+});
+
+test('Same-unit inch decimal/fraction toggle preserves authoritative 1.127', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-right-unit').selectOption('in');
+  await page.locator('#length-left').fill('1.127');
+  await expect(page.locator('#length-right')).toHaveValue('1.127');
+  await page.locator('#length-fraction').click();
+  await expect(page.locator('#length-left')).toHaveValue('1.127');
+  await expect(page.locator('#length-right')).toHaveValue('1 1/8');
+  await expect(page.locator('#length-right').locator('xpath=..')).toHaveClass(/is-approx/);
+  await page.locator('#length-details').evaluate(el => el.open = true);
+  await expect(page.locator('#length-detail-error-in')).toHaveText('0.002 in');
+  await expect(page.locator('#length-detail-error-mm')).toHaveText('0.0508 mm');
+  await expect(page.locator('#length-detail-fraction')).toHaveText('≈ 1 1/8');
+  await page.locator('#length-decimal').click();
+  await expect(page.locator('#length-left')).toHaveValue('1.127');
+  await expect(page.locator('#length-right')).toHaveValue('1.127');
+  await expect(page.locator('#length-right').locator('xpath=..')).not.toHaveClass(/is-approx/);
+});
+
+test('Exact inch fraction 0.125 displays 1/8 without approximation', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-right-unit').selectOption('in');
+  await page.locator('#length-left').fill('0.125');
+  await page.locator('#length-fraction').click();
+  await expect(page.locator('#length-right')).toHaveValue('1/8');
+  await expect(page.locator('#length-right').locator('xpath=..')).not.toHaveClass(/is-approx/);
+  await page.locator('#length-details').evaluate(el => el.open = true);
+  await expect(page.locator('#length-detail-error-in')).toHaveText('0 in');
+  await expect(page.locator('#length-detail-error-mm')).toHaveText('0 mm');
+});
+
+test('metric to inches shows rounded fraction and both absolute differences', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-fraction').click();
+  await page.locator('#length-left-unit').selectOption('mm');
+  await page.locator('#length-right-unit').selectOption('in');
+  await page.locator('#length-left').fill('28.6258');
+  await expect(page.locator('#length-right')).toHaveValue('1 1/8');
+  await expect(page.locator('#length-right').locator('xpath=..')).toHaveClass(/is-approx/);
+  await page.locator('#length-details').evaluate(el => el.open = true);
+  await expect(page.locator('#length-detail-error-in')).toHaveText('0.002 in');
+  await expect(page.locator('#length-detail-error-mm')).toHaveText('0.0508 mm');
+});
+
+test('Fraction mode never renders fractional feet and editing the output resets the approximation marker', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-right-unit').selectOption('ft');
+  await page.locator('#length-fraction').click();
+  await page.locator('#length-left').fill('15');
+  await expect(page.locator('#length-right')).toHaveValue('1.25');
+  await expect(page.locator('#length-right').locator('xpath=..')).not.toHaveClass(/is-approx/);
+  await page.locator('#length-right-unit').selectOption('in');
+  await page.locator('#length-left').fill('1.127');
+  await expect(page.locator('#length-right').locator('xpath=..')).toHaveClass(/is-approx/);
+  await page.locator('#length-right').fill('2');
+  await expect(page.locator('#length-right').locator('xpath=..')).not.toHaveClass(/is-approx/);
+});
+
+
+test('fraction controls match ABV toggle width, details use a single row divider', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 960 });
+  await page.goto('/');
+  const abvWidth = (await page.locator('.mode-picker').boundingBox()).width;
+  await page.locator('#tool-length').click();
+  const fractionWidth = (await page.locator('.length-display-picker').boundingBox()).width;
+  expect(Math.abs(abvWidth - fractionWidth)).toBeLessThan(1);
+  await page.locator('#length-fraction').click();
+  await page.locator('#length-details').evaluate(element => { element.open = true; });
+  const details = await page.locator('#length-reference-start').evaluate(element => {
+    const style = getComputedStyle(element);
+    return { borderTopWidth: style.borderTopWidth, borderBottomWidth: style.borderBottomWidth };
+  });
+  expect(details.borderTopWidth).toBe('0px');
+  expect(details.borderBottomWidth).toBe('1px');
+  const selectArrow = await page.locator('#length-left-unit').evaluate(element => getComputedStyle(element).backgroundPosition);
+  expect(selectArrow).toContain('12px');
 });

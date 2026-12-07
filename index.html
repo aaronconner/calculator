@@ -22,13 +22,13 @@
           <button id="plato-mode" aria-pressed="false" type="button">°Plato</button>
         </div>
         <div class="fields">
-          <div><label id="abv-label-1" for="abv-first">Original gravity (OG)</label><div class="number-control"><input id="abv-first" type="number" inputmode="decimal" step="any" placeholder="1.100" autocomplete="off">
+          <div><label id="abv-label-1" for="abv-first">Original gravity (OG)</label><div class="number-control"><input id="abv-first" type="number" inputmode="decimal" step="0.001" placeholder="1.100" autocomplete="off">
   <div class="stepper" aria-label="Adjust measurement">
     <button type="button" data-step-target="abv-first" data-step-dir="1" aria-label="Increase original gravity" aria-controls="abv-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <button type="button" data-step-target="abv-first" data-step-dir="-1" aria-label="Decrease original gravity" aria-controls="abv-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
 </div></div>
-          <div><label id="abv-label-2" for="abv-second">Final gravity (FG)</label><div class="number-control"><input id="abv-second" type="number" inputmode="decimal" step="any" placeholder="1.000" autocomplete="off">
+          <div><label id="abv-label-2" for="abv-second">Final gravity (FG)</label><div class="number-control"><input id="abv-second" type="number" inputmode="decimal" step="0.001" placeholder="1.000" autocomplete="off">
   <div class="stepper" aria-label="Adjust measurement">
     <button type="button" data-step-target="abv-second" data-step-dir="1" aria-label="Increase final gravity" aria-controls="abv-second"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <button type="button" data-step-target="abv-second" data-step-dir="-1" aria-label="Decrease final gravity" aria-controls="abv-second"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -44,17 +44,20 @@
           <div><dt>Alcohol by weight (ABW)</dt><dd id="detail-abw">—</dd></div>
           <div><dt>Attenuation coefficient (q)</dt><dd id="detail-q">—</dd></div>
           <div><dt>Final specific gravity</dt><dd id="detail-fg">—</dd></div>
-        </dl></details>
-        <div class="actions"><button id="abv-copy" type="button" class="action-btn">Copy result</button></div>
+        </dl><div class="details-actions"><button id="abv-copy" type="button" class="action-btn" disabled>Copy result</button></div></details>
+
       </section>
 
       <section id="length-panel" class="panel" aria-labelledby="length-title" hidden>
         <div class="panel-heading"><div><div class="category">WORKSHOP & GENERAL</div><h1 id="length-title">Length converter</h1></div></div>
-        <p class="field-help">Enter a measurement on either side to convert instantly.</p>
+        <div class="length-display-picker" role="group" aria-label="Imperial display format">
+          <button id="length-decimal" type="button" aria-pressed="true">Decimal</button>
+          <button id="length-fraction" type="button" aria-pressed="false">Fraction</button>
+        </div>
         <div class="length-converter">
           <div class="length-side">
             <label for="length-left">Measurement</label>
-            <div class="number-control"><input id="length-left" type="number" step="any" inputmode="decimal" aria-label="Left measurement" autocomplete="off">
+            <div class="number-control"><input id="length-left" type="text" inputmode="decimal" aria-label="Left measurement" autocomplete="off">
   <div class="stepper" aria-label="Adjust measurement">
     <button type="button" data-step-target="length-left" data-step-dir="1" aria-label="Increase left length" aria-controls="length-left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <button type="button" data-step-target="length-left" data-step-dir="-1" aria-label="Decrease left length" aria-controls="length-left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -65,7 +68,7 @@
           <span class="length-equals" aria-hidden="true">=</span>
           <div class="length-side">
             <label for="length-right">Measurement</label>
-            <div class="number-control"><input id="length-right" type="number" step="any" inputmode="decimal" aria-label="Right measurement" autocomplete="off">
+            <div class="number-control"><input id="length-right" type="text" inputmode="decimal" aria-label="Right measurement" autocomplete="off">
   <div class="stepper" aria-label="Adjust measurement">
     <button type="button" data-step-target="length-right" data-step-dir="1" aria-label="Increase right length" aria-controls="length-right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <button type="button" data-step-target="length-right" data-step-dir="-1" aria-label="Decrease right length" aria-controls="length-right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -75,11 +78,26 @@
           </div>
         </div>
         <p id="length-error" class="error" role="alert" hidden></p>
-        <p id="length-summary" class="length-summary" aria-live="polite">No measurement entered</p>
-        <div class="actions"><button id="length-copy" type="button" class="action-btn" disabled>Copy conversion</button></div>
+        <details class="technical" id="length-details"><summary>Conversion details</summary>
+          <dl>
+            <div class="fraction-detail fraction-difference-row" id="length-fraction-difference-row" hidden>
+              <dt>Fraction difference</dt>
+              <dd class="stacked-values"><span id="length-detail-error-in">—</span><span id="length-detail-error-mm">—</span></dd>
+            </div>
+            <div class="fraction-detail" id="length-fraction-resolution-row" hidden>
+              <dt>Fraction resolution</dt><dd>1/32 in</dd>
+            </div>
+            <div id="length-reference-start"><dt>Inches (decimal)</dt><dd id="length-detail-inches">—</dd></div>
+            <div><dt>Millimeters</dt><dd id="length-detail-mm">—</dd></div>
+            <div class="fraction-detail" id="length-fraction-display-row" hidden>
+              <dt>Inches (fraction)</dt><dd id="length-detail-fraction">—</dd>
+            </div>
+          </dl>
+          <div class="details-actions"><button id="length-copy" type="button" class="action-btn" disabled>Copy conversion</button></div>
+        </details>
       </section>
     </div>
-    <footer>Calculator Studio <span id="version">0.3.2 review</span></footer>
+    <footer>Calculator Studio <span id="version">0.3.4</span></footer>
   </main>
   <script type="module" src="./src/app.mjs"></script>
 </body>
