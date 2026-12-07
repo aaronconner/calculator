@@ -20,7 +20,7 @@ select{
   appearance:none;
   -webkit-appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23b5d4eb' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'/%3E%3C/svg%3E");
-  background-position:right 14px center;
+  background-position:right 12px center;
   background-size:17px 17px;
   background-repeat:no-repeat;
   padding-right:42px;
@@ -36,7 +36,7 @@ select{
 .stepper button:focus-visible{outline:2px solid #b5dfff;outline-offset:0}
 .stepper svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:610px){
-  select{background-position:right 10px center;background-size:15px 15px;padding-right:33px}
+  select{background-position:right 9px center;background-size:15px 15px;padding-right:33px}
   .number-control input[type=number]{padding-right:35px}
   .stepper{right:3px}
   .stepper button{width:27px;height:18px}
@@ -45,3 +45,30 @@ select{
 /* Preserve the chevron clearance in the more-specific length dropdown rule. */
 .length-side select{padding-right:42px}
 @media (max-width:610px){.length-side select{padding-right:33px}}
+
+/* v0.3.3: unified desktop edges and compact converter output. */
+.brand-line{max-width:770px;margin:0 auto 30px}
+.length-display-picker{display:flex;gap:3px;background:#101b2a;border-radius:11px;padding:4px;width:100%;max-width:420px;margin:0 0 20px}
+.length-display-picker button{flex:1;background:transparent;border:0;border-radius:8px;color:#acc0d4;padding:11px 8px;font-size:.9rem}
+.length-display-picker button[aria-pressed=true]{color:#fff;background:#3b526a;font-weight:750}
+.details-actions{padding-top:14px}
+.length-side input{font-size:1.2rem}
+.length-summary{display:none}
+@media(max-width:610px){.brand-line{margin-bottom:24px}.length-side input{font-size:1.05rem}}
+
+/* v0.3.4: centered fraction selector, inline approximation and aligned details. */
+.length-display-picker{margin:0 auto 20px}
+/* The symbol is visual metadata, never part of a user-editable measurement. */
+.length-side .number-control.is-approx::before{
+  content:'≈';position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  font-size:1.13rem;color:#9dccdf;pointer-events:none;z-index:1;
+}
+.length-side .number-control.is-approx input{padding-left:34px}
+/* [hidden] must beat the broad display:flex rule for technical detail rows. */
+.technical dl>div[hidden]{display:none}
+.technical dl>div.fraction-difference-row{align-items:flex-start}
+.technical .stacked-values{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+@media(max-width:610px){
+  .length-side .number-control.is-approx::before{left:8px;font-size:1rem}
+  .length-side .number-control.is-approx input{padding-left:27px}
+}

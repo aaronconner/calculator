@@ -7,7 +7,7 @@
  * tabulated Plato/ASBC data (not an ASBC-published polynomial).
  * Original source references: see REFERENCES.md.
  */
-export const FORMULA_VERSION = '0.3.2-review';
+export const FORMULA_VERSION = '0.3.4';
 
 export const PLATO_CUBIC = Object.freeze({
   coefficients: Object.freeze([-616.868, 1111.14, -630.272, 135.997]),
@@ -82,4 +82,31 @@ export function calculateFromExtract(oeInput, aeInput) {
   if (oe < 0 || oe > 65) throw new RangeError('OE must be between 0 and 65 °P.');
   if (ae > oe) throw new RangeError('AE cannot exceed OE.');
   return calculate({ og: platoToSg(oe), fg: platoToSg(ae), oe, ae, inputMode: 'plato' });
+}
+
+/**
+ * A measurement may be entered in either SG or °Plato independently.
+ * Preserve the original full-precision measurements as the source of truth.
+ * Rounding the view while switching tabs must not round the ABV inputs.
+ */
+export function calculateFromMeasurements(original, final) {
+  function read(measurement, originalField) {
+    if (!measurement || !['sg', 'plato'].includes(measurement.unit)) {
+      throw new RangeError('Unknown measurement unit.');
+    }
+    const n = finite(measurement.value, originalField ? 'Original measurement' : 'Final measurement');
+    if (measurement.unit === 'sg') {
+      if (originalField && (n < 1 || n > 1.3)) throw new RangeError('OG must be between 1.000 and 1.300.');
+      if (!originalField && (n < 0.9 || n > 1.3)) throw new RangeError('FG must be between 0.900 and 1.300.');
+      return { sg: n, plato: sgToPlato(n) };
+    }
+    if (originalField && (n < 0 || n > 65)) throw new RangeError('OE must be between 0 and 65 °P.');
+    return { sg: platoToSg(n), plato: n };
+  }
+  const o = read(original, true);
+  const f = read(final, false);
+  return calculate({
+    og: o.sg, fg: f.sg, oe: o.plato, ae: f.plato,
+    inputMode: original.unit === final.unit ? original.unit : 'mixed',
+  });
 }
