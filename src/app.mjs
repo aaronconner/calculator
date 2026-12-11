@@ -144,9 +144,15 @@ function fmtDetail(value) {
   if (value === 0) return '0';
   return String(Number(value.toPrecision(13)));
 }
-function fmtDifference(value) {
-  // Display rounding only: suppress binary floating-point residue in errors.
-  return String(Number(value.toFixed(9)));
+function fmtOffset(value) {
+  // Quantization is applied only to the display, not the source measurement.
+  // Show an explicit sign for nonzero offsets. A mathematically exact fraction
+  // reports 0, never +0 or -0.
+  if (value === 0) return '0';
+  const formatted = Number(value.toFixed(9));
+  // Keep very small, real offsets legible rather than displaying a false zero.
+  const magnitude = formatted === 0 ? Number(value.toPrecision(6)) : formatted;
+  return `${magnitude > 0 ? '+' : ''}${magnitude}`;
 }
 function setApproximateMarker(fieldId, shown) {
   $(fieldId).closest('.number-control').classList.toggle('is-approx', shown);
@@ -160,7 +166,7 @@ function clearLengthDetails() {
   clearFieldValues(['length-detail-inches','length-detail-mm','length-detail-fraction',
     'length-detail-error-in','length-detail-error-mm']);
   $('length-copy').disabled = true;
-  setFractionDetailsVisible(lengthDisplayMode === 'fraction');
+  setFractionDetailsVisible(false);
 }
 function renderLength(source = lastEditedLengthSide) {
   // Indicators are annotations beside read-only-by-convention converted
@@ -208,9 +214,11 @@ function renderLength(source = lastEditedLengthSide) {
     $('length-detail-inches').textContent = fmtDetail(inches);
     $('length-detail-mm').textContent = fmtDetail(millimeters);
     $('length-detail-fraction').textContent = `${projection.approximate ? '≈ ' : ''}${projection.display}`;
-    $('length-detail-error-in').textContent = fmtDifference(projection.differenceInches) + ' in';
-    $('length-detail-error-mm').textContent = fmtDifference(projection.differenceMm) + ' mm';
-    setFractionDetailsVisible(lengthDisplayMode === 'fraction');
+    $('length-detail-error-in').textContent = fmtOffset(projection.offsetInches) + ' in';
+    $('length-detail-error-mm').textContent = fmtOffset(projection.offsetMm) + ' mm';
+    // Details are complete regardless of Decimal/Fraction display selection.
+    // The <details> open state is not changed on mode switches.
+    setFractionDetailsVisible(true);
     $('length-copy').disabled = false;
   } catch (error) {
     outputField.value = '';
