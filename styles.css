@@ -72,3 +72,32 @@ select{
   .length-side .number-control.is-approx::before{left:8px;font-size:1rem}
   .length-side .number-control.is-approx input{padding-left:27px}
 }
+
+
+/* v0.4.0: conversion keyboard. Identical key surfaces; accent is glyph+outline. */
+.conversion-keypad{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;
+  width:min(100%,410px);margin:24px auto 6px;
+}
+.conversion-keypad .key{
+  height:63px;min-width:0;display:flex;align-items:center;justify-content:center;
+  padding:0;border:1px solid #43566a;border-radius:12px;
+  background:#233449;color:#eef6fc;font-size:2rem;font-weight:570;
+  font-variant-numeric:tabular-nums;line-height:1;
+  transition:border-color .12s ease,background .12s ease;
+}
+@media(hover:hover){.conversion-keypad .key:hover{background:#2c4259}}
+.conversion-keypad .key:active{background:#334f69}
+.conversion-keypad .key-utility{color:#79c7f1;border-color:#426e8c}
+.conversion-keypad .key-clear{color:#ff8994;border-color:#90505e;background:#233449}
+.conversion-keypad .key-symbol{
+  width:29px;height:29px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.conversion-keypad .slash-symbol{stroke-width:1.9}
+.conversion-keypad .space-symbol{stroke-width:2.1}
+@media (max-width:610px){
+  .conversion-keypad{gap:7px;margin-top:20px}
+  .conversion-keypad .key{height:57px;font-size:1.9rem;border-radius:10px}
+  .conversion-keypad .key-symbol{width:26px;height:26px}
+}
