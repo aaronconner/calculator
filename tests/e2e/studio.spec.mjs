@@ -379,3 +379,61 @@ test('Conversion details remain complete and open when switching between display
   await expect(page.locator('#length-fraction-difference-row')).toBeVisible();
   await expect(page.locator('#length-detail-error-mm')).toHaveText('-0.0508 mm');
 });
+
+test('conversion keypad enters mixed inch fractions with slash and space', async ({ page }) => {
+  await page.goto('/#length');
+  const key = action => page.locator(`.conversion-keypad [data-key="${action}"]`);
+  for (const action of ['1','space','1','/','8']) await key(action).click();
+  await expect(page.locator('#length-left')).toHaveValue('1 1/8');
+  await expect(page.locator('#length-right')).toHaveValue('28.575');
+  await expect(page.locator('#length-error')).toBeHidden();
+});
+
+test('switch fields places caret at right edge for immediate backspace', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-left').fill('1');
+  await expect(page.locator('#length-right')).toHaveValue('25.4');
+  await page.locator('.conversion-keypad [data-key="switch"]').click();
+  const caret = await page.locator('#length-right').evaluate(el => ({
+    active: document.activeElement === el,
+    start: el.selectionStart, end: el.selectionEnd, length: el.value.length
+  }));
+  expect(caret.active).toBe(true);
+  expect(caret.start).toBe(caret.length);
+  expect(caret.end).toBe(caret.length);
+  await page.locator('.conversion-keypad [data-key="backspace"]').click();
+  await expect(page.locator('#length-right')).toHaveValue('25.');
+  await expect(page.locator('#length-left')).toHaveValue('0.98425');
+});
+
+test('conversion keypad C clears current input, while physical typing continues to work', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-right').fill('25.4');
+  await page.locator('.conversion-keypad [data-key="clear"]').click();
+  await expect(page.locator('#length-right')).toHaveValue('');
+  await expect(page.locator('#length-left')).toHaveValue('');
+  await page.locator('#length-left').fill('0.125');
+  await page.locator('#length-right-unit').selectOption('in');
+  await page.locator('#length-fraction').click();
+  await expect(page.locator('#length-right')).toHaveValue('1/8');
+});
+
+test('conversion keypad colors affect icons and borders, not key backgrounds', async ({ page }) => {
+  await page.goto('/#length');
+  const result=await page.evaluate(()=>{
+    const style=q=>getComputedStyle(document.querySelector(q));
+    return {
+      regular:style('[data-key="7"]').backgroundColor,
+      utility:style('[data-key="/"]').backgroundColor,
+      clear:style('[data-key="clear"]').backgroundColor,
+      utilityBorder:style('[data-key="/"]').borderColor,
+      regularBorder:style('[data-key="7"]').borderColor,
+      utilityText:style('[data-key="/"]').color,
+      clearText:style('[data-key="clear"]').color
+    }
+  });
+  expect(result.utility).toBe(result.regular);
+  expect(result.clear).toBe(result.regular);
+  expect(result.utilityBorder).not.toBe(result.regularBorder);
+  expect(result.utilityText).not.toBe(result.clearText);
+});

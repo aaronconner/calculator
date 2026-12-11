@@ -4,6 +4,7 @@ import {
 import {
   convertLength, parseLength, formatFraction, fractionalInchesProjection, LENGTH_UNITS
 } from './length.mjs';
+import { editEntry } from './keyboard.mjs';
 
 const $ = id => document.getElementById(id);
 let abvMode = 'sg';
@@ -16,6 +17,7 @@ let lengthData = null;
 let lastEditedLengthSide = null;
 let lengthSourceRaw = '';
 let lengthDisplayMode = 'decimal';
+let activeLengthSide = 'left';
 
 function showTool() {
   const current = location.hash === '#length' ? 'length' : 'abv';
@@ -271,9 +273,45 @@ for (const [i,id] of ['abv-first','abv-second'].entries()) {
   $(id).addEventListener('input', () => enterAbvValue(i));
 }
 for (const side of ['left', 'right']) {
-  $(`length-${side}`).addEventListener('input', () => enterLength(side));
+  const input = $(`length-${side}`);
+  input.addEventListener('focus', () => { activeLengthSide = side; });
+  input.addEventListener('input', () => { activeLengthSide = side; enterLength(side); });
   $(`length-${side}-unit`).addEventListener('change', () => renderLength());
 }
+// A text field is still editable with a physical keyboard; the touch keyboard
+// requests suppression of the native mobile keypad when the device is coarse-pointer.
+if (window.matchMedia?.('(pointer: coarse)').matches) {
+  for (const side of ['left','right']) $(`length-${side}`).inputMode = 'none';
+}
+function focusLengthAtEnd(side) {
+  const field = $(`length-${side}`);
+  activeLengthSide = side;
+  field.focus({ preventScroll: true });
+  const end = field.value.length;
+  field.setSelectionRange(end, end);
+}
+const keyboard = document.querySelector('.conversion-keypad');
+// Retain input focus and selection while tapping keys in desktop browsers.
+keyboard.addEventListener('pointerdown', event => {
+  if (event.target.closest('button[data-key]')) event.preventDefault();
+});
+keyboard.addEventListener('click', event => {
+  const button = event.target.closest('button[data-key]');
+  if (!button) return;
+  const key = button.dataset.key;
+  if (key === 'switch') {
+    focusLengthAtEnd(activeLengthSide === 'left' ? 'right' : 'left');
+    return;
+  }
+  const field = $(`length-${activeLengthSide}`);
+  const start = field.selectionStart ?? field.value.length;
+  const end = field.selectionEnd ?? start;
+  const edited = editEntry(field.value, key, start, end);
+  field.value = edited.value;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  field.focus({ preventScroll: true });
+  field.setSelectionRange(edited.caret, edited.caret);
+});
 $('abv-copy').addEventListener('click', () => {
   if (!abvData) return;
   const r = abvData;
