@@ -80,24 +80,24 @@
         <p id="length-error" class="error" role="alert" hidden></p>
         <details class="technical" id="length-details"><summary>Conversion details</summary>
           <dl>
+            <div id="length-reference-start"><dt>Millimeters</dt><dd id="length-detail-mm">—</dd></div>
+            <div><dt>Inches (decimal)</dt><dd id="length-detail-inches">—</dd></div>
+            <div class="fraction-detail" id="length-fraction-display-row" hidden>
+              <dt>Inches (fraction)</dt><dd id="length-detail-fraction">—</dd>
+            </div>
             <div class="fraction-detail fraction-difference-row" id="length-fraction-difference-row" hidden>
-              <dt>Fraction difference</dt>
-              <dd class="stacked-values"><span id="length-detail-error-in">—</span><span id="length-detail-error-mm">—</span></dd>
+              <dt>Fraction offset</dt>
+              <dd class="stacked-values"><span id="length-detail-error-mm">—</span><span id="length-detail-error-in">—</span></dd>
             </div>
             <div class="fraction-detail" id="length-fraction-resolution-row" hidden>
               <dt>Fraction resolution</dt><dd>1/32 in</dd>
-            </div>
-            <div id="length-reference-start"><dt>Inches (decimal)</dt><dd id="length-detail-inches">—</dd></div>
-            <div><dt>Millimeters</dt><dd id="length-detail-mm">—</dd></div>
-            <div class="fraction-detail" id="length-fraction-display-row" hidden>
-              <dt>Inches (fraction)</dt><dd id="length-detail-fraction">—</dd>
             </div>
           </dl>
           <div class="details-actions"><button id="length-copy" type="button" class="action-btn" disabled>Copy conversion</button></div>
         </details>
       </section>
     </div>
-    <footer>Calculator Studio <span id="version">0.3.4</span></footer>
+    <footer>Calculator Studio <span id="version">0.3.5</span></footer>
   </main>
   <script type="module" src="./src/app.mjs"></script>
 </body>

@@ -7,7 +7,7 @@
  * tabulated Plato/ASBC data (not an ASBC-published polynomial).
  * Original source references: see REFERENCES.md.
  */
-export const FORMULA_VERSION = '0.3.4';
+export const FORMULA_VERSION = '0.3.5';
 
 export const PLATO_CUBIC = Object.freeze({
   coefficients: Object.freeze([-616.868, 1111.14, -630.272, 135.997]),

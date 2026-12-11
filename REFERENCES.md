@@ -1,4 +1,4 @@
-# Calculator Studio: calculation references (v0.3.4 review)
+# Calculator Studio: calculation references (v0.3.5)
 
 ## Alcohol by volume — Balling/Hall
 
@@ -51,3 +51,18 @@ Only **inch outputs** are displayed as reduced mixed fractions, rounded to the n
 Rounding and fractional quantization are presentation operations only. Unit conversion and error calculations use the most recently user-entered measurement, not the rounded value shown in the opposite field. Fractional and mixed-number desktop text inputs (e.g., `3/8`, `1 1/4`) are supported; a dedicated mobile fraction input interface is deferred.
 
 As with any finite-precision JavaScript implementation, reported very small decimal residues are formatted for display; see `fractionalInchesProjection()` and `fmtDifference()` for documented rounding choices.
+
+
+## v0.3.5: Signed fractional offset
+
+The converter defines a signed **fraction offset** as the 1/32-inch quantized
+representation minus the authoritative, unrounded length, in inches.
+The millimeter offset is exactly the same displacement times 25.4.
+A negative offset means a cut to the displayed fraction would be shorter than
+the actual measurement; positive means longer. Exact matches report 0.
+
+The Conversion details panel keeps the five reference values in this order:
+Millimeters, Inches (decimal), Inches (fraction), Fraction offset (metric then
+imperial), Fraction resolution. All five are present in either Decimal or
+Fraction display mode when a valid value is entered. Changing modes does not
+change the expanded/collapsed state or the source measurement.

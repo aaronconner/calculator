@@ -267,8 +267,8 @@ test('Same-unit inch decimal/fraction toggle preserves authoritative 1.127', asy
   await expect(page.locator('#length-right')).toHaveValue('1 1/8');
   await expect(page.locator('#length-right').locator('xpath=..')).toHaveClass(/is-approx/);
   await page.locator('#length-details').evaluate(el => el.open = true);
-  await expect(page.locator('#length-detail-error-in')).toHaveText('0.002 in');
-  await expect(page.locator('#length-detail-error-mm')).toHaveText('0.0508 mm');
+  await expect(page.locator('#length-detail-error-in')).toHaveText('-0.002 in');
+  await expect(page.locator('#length-detail-error-mm')).toHaveText('-0.0508 mm');
   await expect(page.locator('#length-detail-fraction')).toHaveText('≈ 1 1/8');
   await page.locator('#length-decimal').click();
   await expect(page.locator('#length-left')).toHaveValue('1.127');
@@ -288,7 +288,7 @@ test('Exact inch fraction 0.125 displays 1/8 without approximation', async ({ pa
   await expect(page.locator('#length-detail-error-mm')).toHaveText('0 mm');
 });
 
-test('metric to inches shows rounded fraction and both absolute differences', async ({ page }) => {
+test('metric to inches shows rounded fraction and both signed offsets', async ({ page }) => {
   await page.goto('/#length');
   await page.locator('#length-fraction').click();
   await page.locator('#length-left-unit').selectOption('mm');
@@ -297,8 +297,8 @@ test('metric to inches shows rounded fraction and both absolute differences', as
   await expect(page.locator('#length-right')).toHaveValue('1 1/8');
   await expect(page.locator('#length-right').locator('xpath=..')).toHaveClass(/is-approx/);
   await page.locator('#length-details').evaluate(el => el.open = true);
-  await expect(page.locator('#length-detail-error-in')).toHaveText('0.002 in');
-  await expect(page.locator('#length-detail-error-mm')).toHaveText('0.0508 mm');
+  await expect(page.locator('#length-detail-error-in')).toHaveText('-0.002 in');
+  await expect(page.locator('#length-detail-error-mm')).toHaveText('-0.0508 mm');
 });
 
 test('Fraction mode never renders fractional feet and editing the output resets the approximation marker', async ({ page }) => {
@@ -333,4 +333,49 @@ test('fraction controls match ABV toggle width, details use a single row divider
   expect(details.borderBottomWidth).toBe('1px');
   const selectArrow = await page.locator('#length-left-unit').evaluate(element => getComputedStyle(element).backgroundPosition);
   expect(selectArrow).toContain('12px');
+});
+
+
+test('Fraction offset display is metric-first and sign conveys cut direction', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-left-unit').selectOption('mm');
+  await page.locator('#length-right-unit').selectOption('in');
+  await page.locator('#length-fraction').click();
+  await page.locator('#length-details').evaluate(el => { el.open = true; });
+  const metric = page.locator('#length-detail-error-mm');
+  const imperial = page.locator('#length-detail-error-in');
+  for (const [input, fraction, expectedMm] of [
+    ['25', '31/32', '-0.39375 mm'],
+    ['25.39375', '1', '+0.00625 mm'],
+    ['25.39', '1', '+0.01 mm'],
+    ['25.4', '1', '0 mm'],
+  ]) {
+    await page.locator('#length-left').fill(input);
+    await expect(page.locator('#length-right')).toHaveValue(fraction);
+    await expect(metric).toHaveText(expectedMm);
+    await expect(imperial).toContainText(' in');
+  }
+  const order = await page.locator('#length-details dl > div').evaluateAll(rows => rows.map(row => row.querySelector('dt')?.textContent));
+  expect(order).toEqual(['Millimeters', 'Inches (decimal)', 'Inches (fraction)', 'Fraction offset', 'Fraction resolution']);
+  const valuesOrder = await page.locator('.stacked-values > span').evaluateAll(spans => spans.map(s => s.id));
+  expect(valuesOrder).toEqual(['length-detail-error-mm', 'length-detail-error-in']);
+});
+
+test('Conversion details remain complete and open when switching between display modes', async ({ page }) => {
+  await page.goto('/#length');
+  await page.locator('#length-right-unit').selectOption('in');
+  await page.locator('#length-left').fill('1.127');
+  await page.locator('#length-details').evaluate(el => { el.open = true; });
+  await expect(page.locator('#length-fraction-display-row')).toBeVisible();
+  await expect(page.locator('#length-fraction-difference-row')).toBeVisible();
+  await expect(page.locator('#length-detail-fraction')).toHaveText('≈ 1 1/8');
+  await expect(page.locator('#length-detail-error-mm')).toHaveText('-0.0508 mm');
+  await page.locator('#length-fraction').click();
+  await expect(page.locator('#length-right')).toHaveValue('1 1/8');
+  await page.locator('#length-decimal').click();
+  await expect(page.locator('#length-right')).toHaveValue('1.127');
+  await expect(page.locator('#length-details')).toHaveJSProperty('open', true);
+  await expect(page.locator('#length-fraction-display-row')).toBeVisible();
+  await expect(page.locator('#length-fraction-difference-row')).toBeVisible();
+  await expect(page.locator('#length-detail-error-mm')).toHaveText('-0.0508 mm');
 });

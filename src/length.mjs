@@ -71,16 +71,19 @@ export function fractionalInchesProjection(inches, denominator = 32) {
     throw new RangeError('Unsupported fraction precision.');
   }
   const quantizedInches = Math.sign(inches) * Math.round(Math.abs(inches) * denominator) / denominator;
-  const rawDifference = Math.abs(inches - quantizedInches);
+  // Signed offset = displayed fractional length minus unrounded actual length.
+  // Positive: cut to the displayed fraction would be longer.
+  // Negative: cut to the displayed fraction would be shorter.
+  const rawOffset = quantizedInches - inches;
   // Tolerate tiny IEEE-754 residue from exactly equivalent unit conversions.
   const tolerance = Math.max(1e-12, Math.abs(inches) * Number.EPSILON * 16);
-  const approximate = rawDifference > tolerance;
-  const differenceInches = approximate ? rawDifference : 0;
+  const approximate = Math.abs(rawOffset) > tolerance;
+  const offsetInches = approximate ? rawOffset : 0;
   return {
     display: formatFraction(inches, denominator),
     quantizedInches,
     approximate,
-    differenceInches,
-    differenceMm: differenceInches * 25.4,
+    offsetInches,
+    offsetMm: offsetInches * 25.4,
   };
 }
