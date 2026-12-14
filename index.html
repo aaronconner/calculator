@@ -11,11 +11,43 @@
   <main class="shell">
     <header class="brand-line"><span class="mark" aria-hidden="true">∑</span><div><div class="brand">Calculator Studio</div><div class="subtitle">Reliable tools · Local calculations</div></div></header>
     <nav class="tool-list" aria-label="Calculators">
-      <a id="tool-abv" class="tool active" href="#abv" aria-current="page"><span class="tool-icon" aria-hidden="true">◈</span><span><strong>Alcohol by volume</strong><small>Brewing</small></span></a>
+      <a id="tool-calculator" class="tool active" href="#calculator" aria-current="page"><span class="tool-icon" aria-hidden="true">▦</span><span><strong>Calculator</strong><small>Arithmetic</small></span></a>
       <a id="tool-length" class="tool" href="#length"><span class="tool-icon" aria-hidden="true">↔</span><span><strong>Length converter</strong><small>Workshop & general</small></span></a>
+      <a id="tool-abv" class="tool" href="#abv"><span class="tool-icon" aria-hidden="true">◈</span><span><strong>Alcohol by volume</strong><small>Brewing</small></span></a>
     </nav>
     <div class="workspace">
-      <section id="abv-panel" class="panel" aria-labelledby="abv-title">
+      <section id="calculator-panel" class="panel calculator-panel" aria-labelledby="calculator-title">
+        <div class="panel-heading"><div><div class="category">ARITHMETIC</div><h1 id="calculator-title">Calculator</h1></div></div>
+        <div class="expression-screen">
+          <input id="calc-expression" aria-label="Arithmetic expression" type="text" inputmode="none" autocomplete="off" spellcheck="false">
+          <output id="calc-result" for="calc-expression" class="calc-result" aria-live="polite"></output>
+        </div>
+        <p id="calc-error" class="error" role="alert" hidden></p>
+        <div class="arithmetic-keypad" role="group" aria-label="Arithmetic keyboard">
+          <button type="button" class="key key-secondary" data-calc="sign" aria-label="Change sign">±</button>
+          <button type="button" class="key key-secondary key-parens" data-calc="parentheses" aria-label="Parentheses">( )</button>
+          <button type="button" class="key key-secondary" data-calc="backspace" aria-label="Backspace"><svg class="key-symbol backspace-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H21V19H9L3 12Z"/><path d="m11 9 6 6m0-6-6 6"/></svg></button>
+          <button type="button" class="key key-operator" data-calc="÷" aria-label="Divide">÷</button>
+          <button type="button" class="key" data-calc="7">7</button>
+          <button type="button" class="key" data-calc="8">8</button>
+          <button type="button" class="key" data-calc="9">9</button>
+          <button type="button" class="key key-operator" data-calc="×" aria-label="Multiply">×</button>
+          <button type="button" class="key" data-calc="4">4</button>
+          <button type="button" class="key" data-calc="5">5</button>
+          <button type="button" class="key" data-calc="6">6</button>
+          <button type="button" class="key key-operator" data-calc="−" aria-label="Subtract">−</button>
+          <button type="button" class="key" data-calc="1">1</button>
+          <button type="button" class="key" data-calc="2">2</button>
+          <button type="button" class="key" data-calc="3">3</button>
+          <button type="button" class="key key-operator" data-calc="+" aria-label="Add">+</button>
+          <button type="button" class="key key-clear" data-calc="clear" aria-label="Clear expression">C</button>
+          <button type="button" class="key" data-calc="0">0</button>
+          <button type="button" class="key" data-calc=".">.</button>
+          <button type="button" class="key key-equals" data-calc="equals" aria-label="Equals">=</button>
+        </div>
+      </section>
+
+      <section id="abv-panel" class="panel" hidden aria-labelledby="abv-title">
         <div class="panel-heading"><div><div class="category">BREWING</div><h1 id="abv-title">Alcohol by volume</h1></div></div>
         <div class="mode-picker" role="group" aria-label="Measurement units">
           <button id="sg-mode" aria-pressed="true" type="button">Specific gravity</button>
@@ -85,11 +117,11 @@
           <button type="button" class="key" data-key="4" aria-label="4">4</button>
           <button type="button" class="key" data-key="5" aria-label="5">5</button>
           <button type="button" class="key" data-key="6" aria-label="6">6</button>
-          <button type="button" class="key key-utility" data-key="space" aria-label="Space for mixed fraction"><svg class="key-symbol space-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 9v6h9V9"/></svg></button>
+          <button type="button" class="key key-utility" data-key="space" aria-label="Space for mixed fraction"><svg class="key-symbol space-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 9v6h12.8V9"/></svg></button>
           <button type="button" class="key" data-key="1" aria-label="1">1</button>
           <button type="button" class="key" data-key="2" aria-label="2">2</button>
           <button type="button" class="key" data-key="3" aria-label="3">3</button>
-          <button type="button" class="key key-utility" data-key="backspace" aria-label="Backspace"><svg class="key-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H21V19H9L3 12Z"/><path d="m11 9 6 6m0-6-6 6"/></svg></button>
+          <button type="button" class="key key-utility" data-key="backspace" aria-label="Backspace"><svg class="key-symbol backspace-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H21V19H9L3 12Z"/><path d="m11 9 6 6m0-6-6 6"/></svg></button>
           <button type="button" class="key key-clear" data-key="clear" aria-label="Clear active measurement">C</button>
           <button type="button" class="key" data-key="0" aria-label="0">0</button>
           <button type="button" class="key" data-key="." aria-label="Decimal point">.</button>
@@ -115,7 +147,7 @@
         </details>
       </section>
     </div>
-    <footer>Calculator Studio <span id="version">0.3.5</span></footer>
+    <footer>Calculator Studio <span id="version">0.5.0</span></footer>
   </main>
   <script type="module" src="./src/app.mjs"></script>
 </body>
