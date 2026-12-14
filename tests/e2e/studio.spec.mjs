@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('ABV opens blank, without error or result', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await expect(page.getByRole('heading', { name: 'Alcohol by volume' })).toBeVisible();
   await expect(page.locator('#abv-first')).toHaveValue('');
   await expect(page.locator('#abv-second')).toHaveValue('');
@@ -11,7 +11,7 @@ test('ABV opens blank, without error or result', async ({ page }) => {
 });
 
 test('ABV calculates after both inputs, clears gracefully, and rejects invalid combinations', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.locator('#abv-first').fill('1.148');
   await expect(page.locator('#abv-result')).toHaveText('—');
   await expect(page.locator('#abv-error')).toBeHidden();
@@ -27,7 +27,7 @@ test('ABV calculates after both inputs, clears gracefully, and rejects invalid c
 });
 
 test('Switching SG and Plato modes does not invent defaults if values are blank', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.locator('#plato-mode').click();
   await expect(page.locator('#abv-first')).toHaveValue('');
   await expect(page.locator('#abv-second')).toHaveValue('');
@@ -39,7 +39,7 @@ test('Switching SG and Plato modes does not invent defaults if values are blank'
 });
 
 test('Switching SG and Plato modes converts complete measurements', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.locator('#abv-first').fill('1.148');
   await page.locator('#abv-second').fill('1.052');
   await page.locator('#plato-mode').click();
@@ -84,7 +84,7 @@ test('Length unit selection recalculates based on last edited field', async ({ p
 });
 
 test('Navigation works and retains filled inputs across calculators', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.locator('#abv-first').fill('1.1');
   await page.locator('#abv-second').fill('1.0');
   await page.locator('#tool-length').click();
@@ -99,7 +99,7 @@ test('Navigation works and retains filled inputs across calculators', async ({ p
 
 test('Mobile viewport has no horizontal overflow in either calculator', async ({ page }) => {
   await page.setViewportSize({width:375,height:812});
-  await page.goto('/');
+  await page.goto('/#abv');
   await expect(page.locator('#abv-result')).toBeVisible();
   await page.locator('#tool-length').click();
   await expect(page.locator('#length-left')).toBeVisible();
@@ -111,7 +111,7 @@ test('Mobile viewport has no horizontal overflow in either calculator', async ({
 
 test('desktop calculator cards align with active workspace and SG selector is centered', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 960 });
-  await page.goto('/');
+  await page.goto('/#abv');
   const nav = await page.locator('.tool-list').boundingBox();
   const workspace = await page.locator('.workspace').boundingBox();
   const mode = await page.locator('.mode-picker').boundingBox();
@@ -121,7 +121,7 @@ test('desktop calculator cards align with active workspace and SG selector is ce
 });
 
 test('no e.g. text and empty inputs remain blank until edited', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await expect(page.locator('#abv-first')).toHaveAttribute('placeholder','1.100');
   await expect(page.locator('#abv-second')).toHaveAttribute('placeholder','1.000');
   await expect(page.locator('#abv-first')).toHaveValue('');
@@ -132,7 +132,7 @@ test('no e.g. text and empty inputs remain blank until edited', async ({ page })
 });
 
 test('custom up/down arrows nudge SG and bidirectional length conversion', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.getByRole('button',{name:'Increase original gravity'}).click();
   await expect(page.locator('#abv-first')).toHaveValue('1.000');
   await page.getByRole('button',{name:'Increase original gravity'}).click();
@@ -159,7 +159,7 @@ test('selects use open-stroke chevrons with adequate right padding', async ({ pa
 
 
 test('partial gravity fields convert independently without inventing another measurement', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.locator('#abv-first').fill('1.100');
   await page.locator('#plato-mode').click();
   await expect(page.locator('#abv-first')).toHaveValue('23.77');
@@ -174,7 +174,7 @@ test('partial gravity fields convert independently without inventing another mea
 });
 
 test('plato measurement displays only 2 decimals while the calculation retains original SG precision', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.locator('#abv-first').fill('1.148');
   await page.locator('#abv-second').fill('1.052');
   await expect(page.locator('#abv-result')).toHaveText('13.00%');
@@ -187,7 +187,7 @@ test('plato measurement displays only 2 decimals while the calculation retains o
 });
 
 test('keyboard and custom stepper use identical ABV increments and preserve zeros', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.locator('#abv-first').fill('1.100');
   await page.locator('#abv-first').press('ArrowUp');
   await expect(page.locator('#abv-first')).toHaveValue('1.101');
@@ -202,7 +202,7 @@ test('keyboard and custom stepper use identical ABV increments and preserve zero
 });
 
 test('last edited field determines gravity comparison error wording', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#abv');
   await page.locator('#abv-second').fill('1.050');
   await expect(page.locator('#abv-error')).toBeHidden();
   await page.locator('#abv-first').fill('1.040');
@@ -238,7 +238,7 @@ test('length converter shows 5 decimal places maximum and hides redundant output
 
 test('brand alignment matches calculator cards and workspace on desktop', async ({ page }) => {
   await page.setViewportSize({width:1280,height:960});
-  await page.goto('/');
+  await page.goto('/#abv');
   const brand = await page.locator('.brand-line').boundingBox();
   const nav = await page.locator('.tool-list').boundingBox();
   const workspace = await page.locator('.workspace').boundingBox();
@@ -318,7 +318,7 @@ test('Fraction mode never renders fractional feet and editing the output resets 
 
 test('fraction controls match ABV toggle width, details use a single row divider', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 960 });
-  await page.goto('/');
+  await page.goto('/#abv');
   const abvWidth = (await page.locator('.mode-picker').boundingBox()).width;
   await page.locator('#tool-length').click();
   const fractionWidth = (await page.locator('.length-display-picker').boundingBox()).width;

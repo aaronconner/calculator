@@ -101,3 +101,51 @@ select{
   .conversion-keypad .key{height:57px;font-size:1.9rem;border-radius:10px}
   .conversion-keypad .key-symbol{width:26px;height:26px}
 }
+
+/* v0.5.0: arithmetic shares the conversion keyboard geometry and palette. */
+.tool-list{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin}
+.tool{scroll-snap-align:start;min-width:0}
+.arithmetic-keypad{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;
+  width:min(100%,410px);margin:20px auto 6px;
+}
+.arithmetic-keypad .key{
+  height:63px;min-width:0;display:flex;align-items:center;justify-content:center;
+  padding:0;border:1px solid #43566a;border-radius:12px;
+  background:#233449;color:#eef6fc;font-size:2rem;font-weight:570;
+  font-variant-numeric:tabular-nums;line-height:1;
+}
+@media(hover:hover){.arithmetic-keypad .key:hover{background:#2c4259}}
+.arithmetic-keypad .key:active{background:#334f69}
+.arithmetic-keypad .key-secondary,
+.arithmetic-keypad .key-operator{color:#79c7f1;border-color:#426e8c}
+.arithmetic-keypad .key-clear{color:#ff8994;border-color:#90505e}
+.arithmetic-keypad .key-equals{color:#72cf9e;border-color:#43876c}
+.arithmetic-keypad .key-operator{font-size:1.86rem;font-weight:530}
+.arithmetic-keypad .key-secondary{font-size:1.65rem;font-weight:520}
+.arithmetic-keypad .key-parens{font-size:1.48rem;letter-spacing:-.035em}
+.arithmetic-keypad .key-symbol{width:29px;height:33px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+/* Refine shared conversion icon proportions against approved mobile reference. */
+.conversion-keypad .space-symbol{width:32px;height:29px}
+.conversion-keypad .backspace-symbol{width:29px;height:33px}
+.expression-screen{background:#101b2a;border:1px solid #43566a;border-radius:13px;
+  padding:18px 18px 14px;min-height:125px;display:flex;flex-direction:column;gap:5px}
+.expression-screen input{border:0;outline:0;background:transparent;border-radius:0;padding:0;
+  text-align:right;color:#d2e1ef;font-size:1.17rem;min-height:32px;min-width:0;font-variant-numeric:tabular-nums}
+.expression-screen input:focus-visible{outline:0}
+.expression-screen:focus-within{border-color:#71a9d1}
+.expression-screen .calc-result{font-size:clamp(1.9rem,4vw,2.6rem);font-weight:750;
+  font-variant-numeric:tabular-nums;text-align:right;min-height:48px;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:610px){
+  .tool-list{gap:8px;overflow-x:auto;padding-bottom:9px;flex-wrap:nowrap}
+  .tool{flex:0 0 47%;min-width:47%;padding:12px 10px}
+  .arithmetic-keypad{gap:7px;margin-top:18px}
+  .arithmetic-keypad .key{height:57px;border-radius:10px;font-size:1.9rem}
+  .arithmetic-keypad .key-operator{font-size:1.78rem}
+  .arithmetic-keypad .key-secondary{font-size:1.55rem}
+  .arithmetic-keypad .key-parens{font-size:1.35rem}
+  .arithmetic-keypad .key-symbol{width:26px;height:30px}
+  .conversion-keypad .space-symbol{width:29px;height:26px}
+  .conversion-keypad .backspace-symbol{width:27px;height:31px}
+  .expression-screen{padding:14px;min-height:112px}
+}

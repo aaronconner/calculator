@@ -5,6 +5,8 @@ import {
   convertLength, parseLength, formatFraction, fractionalInchesProjection, LENGTH_UNITS
 } from './length.mjs';
 import { editEntry } from './keyboard.mjs';
+import { evaluateArithmetic, resultText, toLengthNumber } from './arithmetic.mjs';
+import { editArithmetic } from './arithmetic-input.mjs';
 
 const $ = id => document.getElementById(id);
 let abvMode = 'sg';
@@ -19,15 +21,71 @@ let lengthSourceRaw = '';
 let lengthDisplayMode = 'decimal';
 let activeLengthSide = 'left';
 
+let lastVisibleTool = null;
+let arithmeticSeed = null;
+let afterEquals = false;
+let committedForLength = null;
+let liveArithmetic = null;
+
 function showTool() {
-  const current = location.hash === '#length' ? 'length' : 'abv';
-  for (const tool of ['abv', 'length']) {
+  const current = location.hash === '#length' ? 'length' :
+    location.hash === '#abv' ? 'abv' : 'calculator';
+  for (const tool of ['calculator','length','abv']) {
     const on = tool === current;
     $(`${tool}-panel`).hidden = !on;
     $(`tool-${tool}`).classList.toggle('active', on);
     if (on) $(`tool-${tool}`).setAttribute('aria-current', 'page');
     else $(`tool-${tool}`).removeAttribute('aria-current');
   }
+  // Only an explicitly committed, not-yet-transferred value is handed off.
+  if (current === 'length' && lastVisibleTool === 'calculator' && committedForLength) {
+    const target = $(`length-${activeLengthSide}`);
+    try { target.value = String(toLengthNumber(committedForLength)); }
+    catch { committedForLength = null; lastVisibleTool = current; return; }
+    enterLength(activeLengthSide);
+    committedForLength = null;
+  }
+  if (lastVisibleTool === 'calculator' && current !== 'length') committedForLength = null;
+  lastVisibleTool = current;
+}
+
+function renderArithmetic() {
+  const text = $('calc-expression').value;
+  const evaluation = evaluateArithmetic(text, arithmeticSeed ? { seed: arithmeticSeed } : {});
+  liveArithmetic = evaluation.status === 'valid' && evaluation.binary ? evaluation.value : null;
+  $('calc-result').textContent = liveArithmetic ? resultText(liveArithmetic) : '';
+  // Incomplete or standalone numbers are intentionally blank, not errors.
+  showError('calc-error', evaluation.status === 'error' ? evaluation.message : '');
+}
+function actionArithmetic(action) {
+  const field = $('calc-expression');
+  if (action === 'equals') {
+    const evaluation = evaluateArithmetic(field.value,
+      arithmeticSeed ? { seed: arithmeticSeed } : {});
+    if (evaluation.status !== 'valid') return;
+    const exact = evaluation.value;
+    field.value = resultText(exact);
+    arithmeticSeed = { text: field.value, value: exact };
+    committedForLength = exact;
+    afterEquals = true;
+    renderArithmetic(); // blank: the expression is now a single number
+  } else {
+    const prior = field.value;
+    field.value = editArithmetic(prior, action, afterEquals);
+    // Keep the exact committed rational when an operation continues from it;
+    // only editing or replacing that first operand invalidates the seed.
+    if (arithmeticSeed) {
+      const prefix = arithmeticSeed.text;
+      if (!(field.value === prefix || field.value.startsWith(prefix + ' '))) {
+        arithmeticSeed = null;
+      }
+    }
+    afterEquals = false;
+    committedForLength = null;
+    renderArithmetic();
+  }
+  field.focus({ preventScroll:true });
+  field.setSelectionRange(field.value.length, field.value.length);
 }
 
 function clearFieldValues(ids) { for (const id of ids) $(id).textContent = '—'; }
@@ -265,6 +323,35 @@ for (const unit of LENGTH_UNITS) {
 }
 $('length-left-unit').value = 'in';
 $('length-right-unit').value = 'mm';
+// The key controls mirror conversion-keyboard geometry but use an independent parser.
+const calcKeyboard = document.querySelector('.arithmetic-keypad');
+calcKeyboard.addEventListener('pointerdown', event => {
+  if (event.target.closest('button[data-calc]')) event.preventDefault();
+});
+calcKeyboard.addEventListener('click', event => {
+  const button = event.target.closest('button[data-calc]');
+  if (button) actionArithmetic(button.dataset.calc);
+});
+$('calc-expression').addEventListener('input', event => {
+  const field = event.currentTarget;
+  field.value = field.value.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+  afterEquals = false;
+  arithmeticSeed = null;
+  committedForLength = null;
+  renderArithmetic();
+});
+$('calc-expression').addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key;
+  if (key === 'Enter' || key === '=') { event.preventDefault(); actionArithmetic('equals'); return; }
+  if (key === 'Escape') { event.preventDefault(); actionArithmetic('clear'); return; }
+  if (key === 'Backspace') { event.preventDefault(); actionArithmetic('backspace'); return; }
+  const keyMap = {'/':'÷','*':'×','x':'×','X':'×','-':'−','(':'parentheses',')':'parentheses'};
+  const action = keyMap[key] || key;
+  if (/^[0-9.]$/.test(action) || ['+','−','×','÷','parentheses'].includes(action)) {
+    event.preventDefault(); actionArithmetic(action);
+  }
+});
 $('sg-mode').addEventListener('click', () => setAbvMode('sg'));
 $('plato-mode').addEventListener('click', () => setAbvMode('plato'));
 $('length-decimal').addEventListener('click', () => setLengthDisplayMode('decimal'));
@@ -363,8 +450,10 @@ for (const field of document.querySelectorAll('.number-control input')) {
   });
 }
 window.addEventListener('hashchange', showTool);
-$('version').textContent = FORMULA_VERSION;
+$('version').textContent = '0.5.0';
 showTool();
 updateAbvStepperLabels();
 renderAbv();
 renderLength();
+
+renderArithmetic();
