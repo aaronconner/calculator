@@ -319,8 +319,10 @@ test('Fraction mode never renders fractional feet and editing the output resets 
 test('fraction controls match ABV toggle width, details use a single row divider', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 960 });
   await page.goto('/#abv');
+  await expect(page.locator('#abv-panel')).toBeVisible();
   const abvWidth = (await page.locator('.mode-picker').boundingBox()).width;
   await page.locator('#tool-length').click();
+  await expect(page.locator('#length-panel')).toBeVisible();
   const fractionWidth = (await page.locator('.length-display-picker').boundingBox()).width;
   expect(Math.abs(abvWidth - fractionWidth)).toBeLessThan(1);
   await page.locator('#length-fraction').click();
