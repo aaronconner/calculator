@@ -63,6 +63,8 @@ test('desktop keypad proportions match conversion keyboard and equals is bottom 
   await expect(buttons.nth(19)).toHaveAttribute('data-calc','equals');
   const calcKey = await buttons.nth(4).boundingBox();
   await page.locator('#tool-length').click();
+  // hashchange updates the visible tool asynchronously. Wait before measuring.
+  await expect(page.locator('#length-panel')).toBeVisible();
   const conversionKey = await page.locator('.conversion-keypad button').first().boundingBox();
   expect(Math.abs(calcKey.height - conversionKey.height)).toBeLessThanOrEqual(1);
 });
