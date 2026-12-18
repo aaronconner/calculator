@@ -410,7 +410,8 @@ function focusLengthAtEnd(side) {
   const end = field.value.length;
   field.setSelectionRange(end, end);
 }
-const keyboard = document.querySelector('.conversion-keypad');
+// Scope event delegation to Length; the ABV panel also uses conversion-keypad styling.
+const keyboard = document.querySelector('#length-panel .conversion-keypad');
 // Retain input focus and selection while tapping keys in desktop browsers.
 keyboard.addEventListener('pointerdown', event => {
   if (event.target.closest('button[data-key]')) event.preventDefault();
