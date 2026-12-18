@@ -12,6 +12,7 @@ const $ = id => document.getElementById(id);
 let abvMode = 'sg';
 let abvData = null;
 let lastEditedAbvField = null;
+let activeAbvIndex = 0; // Selection used by the custom keypad, independent of calculation state.
 // Each measurement preserves its own authoritative input and unit.
 // Rendering another view never rounds the stored value used for ABV.
 const measurements = [null, null];
@@ -182,7 +183,6 @@ function setAbvMode(next) {
   $('abv-first').placeholder = next === 'sg' ? '1.100' : '23.77';
   $('abv-second').placeholder = next === 'sg' ? '1.000' : '0.00';
   for (const [i, id] of ['abv-first','abv-second'].entries()) {
-    $(id).step = next === 'sg' ? '0.001' : '0.01';
     $(id).value = abvFieldView(measurements[i], next);
   }
   renderAbv();
@@ -352,12 +352,44 @@ $('calc-expression').addEventListener('keydown', event => {
     event.preventDefault(); actionArithmetic(action);
   }
 });
+// Use the same selection-preserving editing engine as the Length keypad.
+function focusAbvAtEnd(index) {
+  activeAbvIndex = index;
+  const field = $(index === 0 ? 'abv-first' : 'abv-second');
+  field.focus({ preventScroll: true });
+  const end = field.value.length;
+  field.setSelectionRange(end, end);
+}
+const abvKeyboard = document.querySelector('.abv-keypad');
+abvKeyboard.addEventListener('pointerdown', event => {
+  if (event.target.closest('button[data-abv-key]')) event.preventDefault();
+});
+abvKeyboard.addEventListener('click', event => {
+  const button = event.target.closest('button[data-abv-key]');
+  if (!button) return;
+  const key = button.dataset.abvKey;
+  if (key === 'switch') { focusAbvAtEnd(1 - activeAbvIndex); return; }
+  const field = $(activeAbvIndex === 0 ? 'abv-first' : 'abv-second');
+  if (key === 'step-up' || key === 'step-down') {
+    stepValue(field.id, key === 'step-up' ? 1 : -1);
+    field.setSelectionRange(field.value.length, field.value.length);
+    return;
+  }
+  const start = field.selectionStart ?? field.value.length;
+  const end = field.selectionEnd ?? start;
+  const edited = editEntry(field.value, key, start, end);
+  field.value = edited.value;
+  field.dispatchEvent(new Event('input', { bubbles:true }));
+  field.focus({ preventScroll:true });
+  field.setSelectionRange(edited.caret, edited.caret);
+});
 $('sg-mode').addEventListener('click', () => setAbvMode('sg'));
 $('plato-mode').addEventListener('click', () => setAbvMode('plato'));
 $('length-decimal').addEventListener('click', () => setLengthDisplayMode('decimal'));
 $('length-fraction').addEventListener('click', () => setLengthDisplayMode('fraction'));
 for (const [i,id] of ['abv-first','abv-second'].entries()) {
-  $(id).addEventListener('input', () => enterAbvValue(i));
+  $(id).addEventListener('focus', () => { activeAbvIndex = i; });
+  $(id).addEventListener('input', () => { activeAbvIndex = i; enterAbvValue(i); });
 }
 for (const side of ['left', 'right']) {
   const input = $(`length-${side}`);
@@ -369,6 +401,7 @@ for (const side of ['left', 'right']) {
 // requests suppression of the native mobile keypad when the device is coarse-pointer.
 if (window.matchMedia?.('(pointer: coarse)').matches) {
   for (const side of ['left','right']) $(`length-${side}`).inputMode = 'none';
+  for (const id of ['abv-first', 'abv-second']) $(id).inputMode = 'none';
 }
 function focusLengthAtEnd(side) {
   const field = $(`length-${side}`);
@@ -377,7 +410,8 @@ function focusLengthAtEnd(side) {
   const end = field.value.length;
   field.setSelectionRange(end, end);
 }
-const keyboard = document.querySelector('.conversion-keypad');
+// Scope event delegation to Length; the ABV panel also uses conversion-keypad styling.
+const keyboard = document.querySelector('#length-panel .conversion-keypad');
 // Retain input focus and selection while tapping keys in desktop browsers.
 keyboard.addEventListener('pointerdown', event => {
   if (event.target.closest('button[data-key]')) event.preventDefault();
@@ -450,7 +484,7 @@ for (const field of document.querySelectorAll('.number-control input')) {
   });
 }
 window.addEventListener('hashchange', showTool);
-$('version').textContent = '0.5.0';
+$('version').textContent = '0.6.0';
 showTool();
 updateAbvStepperLabels();
 renderAbv();

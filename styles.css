@@ -149,3 +149,34 @@ select{
   .conversion-keypad .backspace-symbol{width:27px;height:31px}
   .expression-screen{padding:14px;min-height:112px}
 }
+
+/* v0.6.0: SVG tool identities, more useful mobile strip, and ABV keypad. */
+.tool-icon{flex:0 0 37px;width:37px;display:grid;place-items:center}
+.tool-icon svg{width:26px;height:26px}
+/* The same keyboard geometry/visual language is shared with Length. */
+.abv-keypad{margin:24px auto 6px}
+/* Text input permits caret and selection updates for the custom keypad. */
+.number-control input[id^="abv-"]{padding-right:46px;font-variant-numeric:tabular-nums}
+@media (max-width:610px){
+  .tool-list{gap:8px}
+  .tool{flex:0 0 44%;min-width:0;padding:11px 8px;gap:7px;min-height:76px}
+  .tool-icon{display:grid;flex:0 0 24px;width:24px}
+  .tool-icon svg{width:22px;height:22px}
+  .tool strong{font-size:.8rem;line-height:1.16;overflow-wrap:break-word}
+  .tool small{font-size:.7rem;line-height:1.15}
+  .number-control input[id^="abv-"]{padding-right:35px}
+  .abv-keypad{margin-top:20px}
+}
+/* Synchronize expansion geometry and text reveal in browsers with intrinsic-size animation.
+   Other browsers retain their native instant disclosure, not a broken partial animation. */
+@supports (interpolate-size:allow-keywords){
+  .technical{interpolate-size:allow-keywords}
+  .technical::details-content{
+    block-size:0;opacity:0;overflow:clip;
+    transition:block-size .16s ease, opacity .16s ease, content-visibility .16s allow-discrete;
+  }
+  .technical[open]::details-content{block-size:auto;opacity:1}
+  @media (prefers-reduced-motion:reduce){
+    .technical::details-content{transition:none}
+  }
+}

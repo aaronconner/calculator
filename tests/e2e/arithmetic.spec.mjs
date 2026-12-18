@@ -65,7 +65,7 @@ test('desktop keypad proportions match conversion keyboard and equals is bottom 
   await page.locator('#tool-length').click();
   // hashchange updates the visible tool asynchronously. Wait before measuring.
   await expect(page.locator('#length-panel')).toBeVisible();
-  const conversionKey = await page.locator('.conversion-keypad button').first().boundingBox();
+  const conversionKey = await page.locator('#length-panel .conversion-keypad button').first().boundingBox();
   expect(Math.abs(calcKey.height - conversionKey.height)).toBeLessThanOrEqual(1);
 });
 test('physical keyboard can enter, calculate, backspace, and equals', async ({page}) => {
