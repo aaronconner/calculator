@@ -11,9 +11,9 @@
   <main class="shell">
     <header class="brand-line"><span class="mark" aria-hidden="true">∑</span><div><div class="brand">Calculator Studio</div><div class="subtitle">Reliable tools · Local calculations</div></div></header>
     <nav class="tool-list" aria-label="Calculators">
-      <a id="tool-calculator" class="tool active" href="#calculator" aria-current="page"><span class="tool-icon" aria-hidden="true">▦</span><span><strong>Calculator</strong><small>Arithmetic</small></span></a>
-      <a id="tool-length" class="tool" href="#length"><span class="tool-icon" aria-hidden="true">↔</span><span><strong>Length converter</strong><small>Workshop & general</small></span></a>
-      <a id="tool-abv" class="tool" href="#abv"><span class="tool-icon" aria-hidden="true">◈</span><span><strong>Alcohol by volume</strong><small>Brewing</small></span></a>
+      <a id="tool-calculator" class="tool active" href="#calculator" aria-current="page"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1"/></svg></span><span><strong>Calculator</strong><small>Arithmetic</small></span></a>
+      <a id="tool-length" class="tool" href="#length"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21H3z"/><path d="m14 6 4 4M11 9l2 2M8 12l2 2M5 15l2 2"/></svg></span><span><strong>Length converter</strong><small>Workshop & general</small></span></a>
+      <a id="tool-abv" class="tool" href="#abv"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7l-5.6 8.5A2 2 0 0 0 6.1 21h11.8a2 2 0 0 0 1.7-2.5L14 10V3"/><path d="M8 15h8"/></svg></span><span><strong>Alcohol by volume</strong><small>Brewing</small></span></a>
     </nav>
     <div class="workspace">
       <section id="calculator-panel" class="panel calculator-panel" aria-labelledby="calculator-title">
@@ -54,18 +54,36 @@
           <button id="plato-mode" aria-pressed="false" type="button">°Plato</button>
         </div>
         <div class="fields">
-          <div><label id="abv-label-1" for="abv-first">Original gravity (OG)</label><div class="number-control"><input id="abv-first" type="number" inputmode="decimal" step="0.001" placeholder="1.100" autocomplete="off">
+          <div><label id="abv-label-1" for="abv-first">Original gravity (OG)</label><div class="number-control"><input id="abv-first" type="text" inputmode="decimal" spellcheck="false" placeholder="1.100" autocomplete="off">
   <div class="stepper" aria-label="Adjust measurement">
     <button type="button" data-step-target="abv-first" data-step-dir="1" aria-label="Increase original gravity" aria-controls="abv-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <button type="button" data-step-target="abv-first" data-step-dir="-1" aria-label="Decrease original gravity" aria-controls="abv-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
 </div></div>
-          <div><label id="abv-label-2" for="abv-second">Final gravity (FG)</label><div class="number-control"><input id="abv-second" type="number" inputmode="decimal" step="0.001" placeholder="1.000" autocomplete="off">
+          <div><label id="abv-label-2" for="abv-second">Final gravity (FG)</label><div class="number-control"><input id="abv-second" type="text" inputmode="decimal" spellcheck="false" placeholder="1.000" autocomplete="off">
   <div class="stepper" aria-label="Adjust measurement">
     <button type="button" data-step-target="abv-second" data-step-dir="1" aria-label="Increase final gravity" aria-controls="abv-second"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <button type="button" data-step-target="abv-second" data-step-dir="-1" aria-label="Decrease final gravity" aria-controls="abv-second"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
 </div></div>
+        </div>
+        <div class="abv-keypad conversion-keypad" role="group" aria-label="ABV measurement keyboard">
+          <button type="button" class="key" data-abv-key="7">7</button>
+          <button type="button" class="key" data-abv-key="8">8</button>
+          <button type="button" class="key" data-abv-key="9">9</button>
+          <button type="button" class="key key-utility" data-abv-key="step-up" aria-label="Increase active measurement"><svg class="key-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+          <button type="button" class="key" data-abv-key="4">4</button>
+          <button type="button" class="key" data-abv-key="5">5</button>
+          <button type="button" class="key" data-abv-key="6">6</button>
+          <button type="button" class="key key-utility" data-abv-key="step-down" aria-label="Decrease active measurement"><svg class="key-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button type="button" class="key" data-abv-key="1">1</button>
+          <button type="button" class="key" data-abv-key="2">2</button>
+          <button type="button" class="key" data-abv-key="3">3</button>
+          <button type="button" class="key key-utility" data-abv-key="backspace" aria-label="Backspace"><svg class="key-symbol backspace-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H21V19H9L3 12Z"/><path d="m11 9 6 6m0-6-6 6"/></svg></button>
+          <button type="button" class="key key-clear" data-abv-key="clear" aria-label="Clear active measurement">C</button>
+          <button type="button" class="key" data-abv-key="0">0</button>
+          <button type="button" class="key" data-abv-key=".">.</button>
+          <button type="button" class="key key-utility" data-abv-key="switch" aria-label="Switch ABV measurement field"><svg class="key-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/></svg></button>
         </div>
         <p id="abv-error" class="error" role="alert" hidden></p>
         <div class="output" aria-live="polite"><span class="output-label">ABV</span><div id="abv-result" class="output-value">—</div></div>
@@ -147,7 +165,7 @@
         </details>
       </section>
     </div>
-    <footer>Calculator Studio <span id="version">0.5.0</span></footer>
+    <footer>Calculator Studio <span id="version">0.6.0</span></footer>
   </main>
   <script type="module" src="./src/app.mjs"></script>
 </body>
