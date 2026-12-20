@@ -180,3 +180,15 @@ select{
     .technical::details-content{transition:none}
   }
 }
+
+/* v0.6.1: ABV result leads the keypad, with an intermediate hierarchy.
+   The result should be visibly larger than measurements without dominating the tool. */
+#abv-panel .output{margin-top:20px;padding:14px 12px 15px}
+#abv-panel .output-value{font-size:clamp(2.15rem,5.2vw,3.15rem);line-height:1.12;margin-top:3px}
+#abv-panel .output-label{font-size:.74rem}
+#abv-panel .abv-keypad{margin-top:18px;margin-bottom:6px}
+@media(max-width:610px){
+  #abv-panel .output{margin-top:18px;padding:13px 10px}
+  #abv-panel .output-value{font-size:clamp(2.05rem,8.2vw,2.65rem)}
+  #abv-panel .abv-keypad{margin-top:16px}
+}

@@ -22,7 +22,6 @@ let lengthSourceRaw = '';
 let lengthDisplayMode = 'decimal';
 let activeLengthSide = 'left';
 
-let lastVisibleTool = null;
 let arithmeticSeed = null;
 let afterEquals = false;
 let committedForLength = null;
@@ -38,16 +37,15 @@ function showTool() {
     if (on) $(`tool-${tool}`).setAttribute('aria-current', 'page');
     else $(`tool-${tool}`).removeAttribute('aria-current');
   }
-  // Only an explicitly committed, not-yet-transferred value is handed off.
-  if (current === 'length' && lastVisibleTool === 'calculator' && committedForLength) {
+  // One-time handoff: a committed value survives visits to other tools,
+  // but is never persisted and cannot overwrite Length on later visits.
+  if (current === 'length' && committedForLength) {
     const target = $(`length-${activeLengthSide}`);
     try { target.value = String(toLengthNumber(committedForLength)); }
-    catch { committedForLength = null; lastVisibleTool = current; return; }
+    catch { committedForLength = null; return; }
     enterLength(activeLengthSide);
     committedForLength = null;
   }
-  if (lastVisibleTool === 'calculator' && current !== 'length') committedForLength = null;
-  lastVisibleTool = current;
 }
 
 function renderArithmetic() {
@@ -484,7 +482,7 @@ for (const field of document.querySelectorAll('.number-control input')) {
   });
 }
 window.addEventListener('hashchange', showTool);
-$('version').textContent = '0.6.0';
+$('version').textContent = '0.6.1';
 showTool();
 updateAbvStepperLabels();
 renderAbv();

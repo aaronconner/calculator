@@ -11,8 +11,8 @@
   <main class="shell">
     <header class="brand-line"><span class="mark" aria-hidden="true">∑</span><div><div class="brand">Calculator Studio</div><div class="subtitle">Reliable tools · Local calculations</div></div></header>
     <nav class="tool-list" aria-label="Calculators">
-      <a id="tool-calculator" class="tool active" href="#calculator" aria-current="page"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1"/></svg></span><span><strong>Calculator</strong><small>Arithmetic</small></span></a>
-      <a id="tool-length" class="tool" href="#length"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21H3z"/><path d="m14 6 4 4M11 9l2 2M8 12l2 2M5 15l2 2"/></svg></span><span><strong>Length converter</strong><small>Workshop & general</small></span></a>
+      <a id="tool-calculator" class="tool active" href="#calculator" aria-current="page"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.6" width="8" height="3.6" rx=".55"/><path d="M8 12.1h.01M12 12.1h.01M16 12.1h.01M8 15.7h.01M12 15.7h.01M16 15.7v3M8 19h.01M12 19h.01" stroke-width="2.5"/></svg></span><span><strong>Calculator</strong><small>Arithmetic</small></span></a>
+      <a id="tool-length" class="tool" href="#length"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-42 12 12)"><rect x="2.2" y="8" width="19.6" height="8" rx="1.4"/><path d="M6 8v3.5M9.5 8v2.4M13 8v3.5M16.5 8v2.4"/></g></svg></span><span><strong>Length converter</strong><small>Workshop & general</small></span></a>
       <a id="tool-abv" class="tool" href="#abv"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7l-5.6 8.5A2 2 0 0 0 6.1 21h11.8a2 2 0 0 0 1.7-2.5L14 10V3"/><path d="M8 15h8"/></svg></span><span><strong>Alcohol by volume</strong><small>Brewing</small></span></a>
     </nav>
     <div class="workspace">
@@ -67,6 +67,8 @@
   </div>
 </div></div>
         </div>
+        <p id="abv-error" class="error" role="alert" hidden></p>
+        <div class="output" aria-live="polite"><span class="output-label">ABV</span><div id="abv-result" class="output-value">—</div></div>
         <div class="abv-keypad conversion-keypad" role="group" aria-label="ABV measurement keyboard">
           <button type="button" class="key" data-abv-key="7">7</button>
           <button type="button" class="key" data-abv-key="8">8</button>
@@ -85,8 +87,6 @@
           <button type="button" class="key" data-abv-key=".">.</button>
           <button type="button" class="key key-utility" data-abv-key="switch" aria-label="Switch ABV measurement field"><svg class="key-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/></svg></button>
         </div>
-        <p id="abv-error" class="error" role="alert" hidden></p>
-        <div class="output" aria-live="polite"><span class="output-label">ABV</span><div id="abv-result" class="output-value">—</div></div>
         <details class="technical" id="abv-details"><summary>Calculation details</summary><dl>
           <div><dt>Original extract (OE)</dt><dd id="detail-oe">—</dd></div>
           <div><dt>Apparent extract (AE)</dt><dd id="detail-ae">—</dd></div>
